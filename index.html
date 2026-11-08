@@ -714,7 +714,7 @@ for (const b of $$('.hold')) b.onclick = () => {
 for (const b of $$('.fit')) b.onclick = () => { if (wave) { xs = 0; xe = wave.n; curA = curB = null; drawWave(); } };
 
 // --- the inspector's result -------------------------------------------------------
-function mv(v) { return (v >= 0 ? '+' : '') + (v / 1000).toFixed(2) + ' V'; }
+function mv(v) { return (v >= 0 ? '+' : '') + (v / 1000).toFixed(2) + 'V'; }
 // Protocol 1 has class, scorePm, loMv/hiMv/meanMv; the old firmware score, lo/hi, mv.
 let lastInsp = null;
 function showInsp(m) {
