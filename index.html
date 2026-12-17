@@ -186,7 +186,7 @@
   <div class="part" id="allChars"><div class="chars mono"></div><div class="last mono"></div></div>
   <div class="part" id="allWave">
     <div class="waveBar"><span class="waveInfo">no waveform yet</span><span class="grow"></span>
-      <button class="quiet hold">Hold</button><button class="quiet fit">Fit</button></div>
+      <button class="quiet hold">Hold</button><button class="quiet fit">Fit</button><button class="quiet csv">CSV</button></div>
     <div class="waveBox"><canvas></canvas></div>
     <div class="readout mono"></div>
   </div>
@@ -216,8 +216,8 @@
 
 <section class="view" id="vWave">
   <div class="waveBar"><span class="waveInfo">no waveform yet</span><span class="grow"></span>
-    <button class="quiet hold">Hold</button><button class="quiet fit">Fit</button>
-    <span>wheel: zoom &nbsp; drag: move &nbsp; click: cursor A, B &nbsp; double click: all</span></div>
+    <button class="quiet hold">Hold</button><button class="quiet fit">Fit</button><button class="quiet csv">CSV</button>
+    <span>wheel or two fingers: zoom &nbsp; drag: move &nbsp; click or tap: cursor A, B &nbsp; double click: all</span></div>
   <div class="waveBox"><canvas></canvas></div>
   <div class="readout mono"></div>
 </section>
@@ -252,9 +252,14 @@ const ANDROID = /Android/i.test(navigator.userAgent);
 // In the Android app (android/ in the project) the app has the USB itself and
 // hands the page its lines through window.ApreApp: no port to choose.
 const APP = window.ApreApp || null;
-const ENV = APP ? 'apre app' : (window.isSecureContext ? 'secure page' : 'NOT a secure page') +
+// Served by a Wi-Fi bridge on the instrument (apre-c3, an ESP32-C3): plain
+// http from an address on the network. The lines come over a WebSocket on
+// port 81 of that same address; the page connects by itself.
+const WIFI = !APP && location.protocol === 'http:' && !/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+const ENV = APP ? 'apre app' : WIFI ? 'Wi-Fi · ' + location.hostname :
+            (window.isSecureContext ? 'secure page' : 'NOT a secure page') +
             ' · serial ' + (HAS_SERIAL ? 'yes' : 'no') + ' · usb ' + (HAS_USB ? 'yes' : 'no');
-if (!HAS_SERIAL && !HAS_USB && !APP) $('note').hidden = false;
+if (!HAS_SERIAL && !HAS_USB && !APP && !WIFI) $('note').hidden = false;
 function setState(text, on) { $('state').textContent = text; $('state').classList.toggle('on', !!on); }
 
 // --- views --------------------------------------------------------------------
@@ -502,19 +507,62 @@ function takeWave(m) {
   const old = m.cnt === undefined;              // LINK-DST 0.01..0.03: counts x16, "n" the count
   const cnt = old ? m.n : m.cnt;
   const d = b64bytes(m.d).subarray(0, cnt);
-  const same = wave && wave.n === cnt && wave.hz === m.hz;
-  wave = { ...m, d, n: cnt, zero: old ? m.zero / 16 : m.zero, per: old ? m.cpv / 16 : m.perVolt, th: old ? m.th / 16 : m.th };
+  setWave({ ...m, d, n: cnt, zero: old ? m.zero / 16 : m.zero, per: old ? m.cpv / 16 : m.perVolt, th: old ? m.th / 16 : m.th });
+}
+
+function setWave(w) {
+  let m = w;
+  const cnt = w.n;
+  const same = wave && wave.n === cnt && wave.hz === m.hz && wave.kind === m.kind;
+  wave = w;
   // AprecID's picture of a line that is not serial (a level, PWM, CAN...): no speed
   // and no threshold, which would be the decoder's from a line read before
   if (m.kind === 'insp' && lastInsp && !lastInsp.baud) Object.assign(wave, { baud: 0, fmt: '', th: 0, marks: [], chars: [] });
   m = wave;
   if (!same) { xs = 0; xe = cnt; curA = curB = null; }
-  const kinds = { live: 'live', snap: 'SNAP capture', insp: 'AprecID' };
+  const kinds = { live: m.src === 'scope' ? 'scope' : 'live', snap: 'SNAP capture', insp: 'AprecID', capture: 'scope capture' };
   const us = cnt / m.hz * 1e6;
   const info = `${kinds[m.kind] || m.kind} · ${cnt} samples at ${fmtRate(m.hz)} (${fmtTime(us)}) · R${m.range}` +
     (m.baud ? ` · ${m.baud} ${m.fmt}` : '') + (m.chars && m.chars.length ? ` · ${m.chars.length} characters` : '');
   for (const e of $$('.waveInfo')) e.textContent = info;
   if (cur('.waveBox')) drawWave();
+}
+
+// The scope's stopped capture (APRE-510 v0.49): announced by the instrument,
+// then asked for a part at a time, each part checked by its CRC-32 and asked
+// for again if it went missing or came wrong.
+let capJob = null;
+const CRC_T = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function crc32(a) { let c = 0xFFFFFFFF; for (let i = 0; i < a.length; i++) c = CRC_T[(c ^ a[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+function capInfo(text) { for (const e of $$('.waveInfo')) e.textContent = text; }
+async function takeCapture(m) {
+  if (capJob) capJob.stop = true;
+  const job = capJob = { m, buf: new Uint8Array(m.cnt), at: 0, stop: false, waiting: null };
+  const t0 = performance.now();
+  while (job.at < m.cnt && !job.stop) {
+    let ok = false;
+    for (let tries = 0; tries < 5 && !ok && !job.stop; tries++) {
+      const r = await new Promise(res => {
+        job.waiting = { at: job.at, res };
+        sendCmd('capture', { cap: m.cap, from: job.at, n: 1536 });
+        setTimeout(() => res(null), 1500);
+      });
+      job.waiting = null;
+      if (r) {
+        const d = b64bytes(r.d);
+        if (d.length === r.cnt && crc32(d) === r.crc) { job.buf.set(d, job.at); job.at += d.length; ok = true; }
+      }
+    }
+    if (!ok) { if (!job.stop) capInfo('scope capture: stopped at ' + job.at + ' of ' + m.cnt + ' samples'); capJob = null; return; }
+    capInfo('scope capture: ' + Math.round(job.at * 100 / m.cnt) + '%');
+  }
+  if (job.stop) return;
+  capJob = null;
+  setWave({ ...m, t: 'wave', src: 'scope', kind: 'capture', d: job.buf, n: m.cnt, per: m.perVolt });
+}
+function takeCapData(m) {
+  const w = capJob && capJob.waiting;
+  if (w && m.at === w.at) w.res(m);
 }
 
 const volts = c => (c - wave.zero) / wave.per;
@@ -564,9 +612,15 @@ function drawWave() {
     const y = Y(volts(wave.th));
     g.strokeStyle = C('thr'); g.globalAlpha = 0.75; g.beginPath(); g.moveTo(L, y); g.lineTo(W - R, y); g.stroke(); g.globalAlpha = 1;
     g.font = font(12);
-    const tw = g.measureText('threshold').width;
+    const name = wave.src === 'scope' ? 'trigger' : 'threshold';
+    const tw = g.measureText(name).width;
     g.fillStyle = C('waveBg'); g.globalAlpha = 0.85; g.fillRect(W - R - tw - 8, y - 17, tw + 6, 15); g.globalAlpha = 1;
-    g.fillStyle = C('thr'); g.fillText('threshold', W - R - tw - 5, y - 5);
+    g.fillStyle = C('thr'); g.fillText(name, W - R - tw - 5, y - 5);
+  }
+  if (wave.trig !== undefined && wave.trig >= xs && wave.trig <= xe) {
+    const x = X(wave.trig);
+    g.strokeStyle = C('thr'); g.globalAlpha = 0.75; g.beginPath(); g.moveTo(x, T); g.lineTo(x, H - B); g.stroke(); g.globalAlpha = 1;
+    g.fillStyle = C('thr'); g.font = font(12); g.fillText('T', x + 3, T + 12);
   }
   g.setLineDash([]);
 
@@ -590,14 +644,19 @@ function drawWave() {
     }
   }
 
-  // the trace, a line through every sample; when zoomed out, min and max per pixel
-  g.strokeStyle = C('trace'); g.lineWidth = 1.5; g.beginPath();
+  // the trace: straight lines from sample to sample, as a scope draws them (a step
+  // a sample made the converter's 8-bit noise show as boxes). Up to 16 samples a
+  // pixel still every one of them, in a line one device pixel thin, so the noise
+  // stays a fine haze (a bar from min to max on each column drew it as spikes,
+  // 2026-12-17); further out, min and max per pixel.
   const per = (xe - xs) / pw;
-  if (per <= 1) {
+  g.strokeStyle = C('trace'); g.lineJoin = 'round'; g.beginPath();
+  g.lineWidth = per <= 1 ? 1.2 : Math.max(1 / dpr, 0.6);
+  if (per <= 16) {
     const a = Math.max(0, Math.floor(xs) - 1), b = Math.min(wave.n - 1, Math.ceil(xe) + 1);
     for (let i = a; i <= b; i++) {
       const x = X(i), y = Y(volts(wave.d[i]));
-      if (i === a) g.moveTo(x, y); else { g.lineTo(x, Y(volts(wave.d[i - 1]))); g.lineTo(x, y); }
+      if (i === a) g.moveTo(x, y); else g.lineTo(x, y);
     }
   } else {
     for (let px = 0; px < pw; px++) {
@@ -657,6 +716,26 @@ function readout() {
     const i = Math.round(hoverAt), v = volts(wave.d[i]);
     parts.push(`at <b>${fmtTime(us(i))}</b> <b>${(v >= 0 ? '+' : '') + v.toFixed(2)} V</b>`);
   }
+  {
+    const a = Math.max(0, Math.floor(xs)), z = Math.min(wave.n, Math.ceil(xe));
+    if (z - a > 1) {
+      let lo = 255, hi = 0, sum = 0, sq = 0;
+      for (let i = a; i < z; i++) { const c = wave.d[i]; if (c < lo) lo = c; if (c > hi) hi = c; const v = volts(c); sum += v; sq += v * v; }
+      // the frequency from crossings of the middle, with a little hysteresis
+      const mid = (lo + hi) / 2, hy = Math.max(1, (hi - lo) / 10);
+      let st = wave.d[a] > mid, first = -1, last = -1, k = 0;
+      for (let i = a + 1; i < z; i++) {
+        const c = wave.d[i];
+        if (!st && c > mid + hy) { st = true; if (first < 0) first = i; else k++; last = i; }
+        else if (st && c < mid - hy) st = false;
+      }
+      const f = k > 0 && hi - lo > 4 ? k * wave.hz / (last - first) : 0;
+      const V = x => (x >= 0 ? '+' : '') + x.toFixed(2) + ' V';
+      let m = `min <b>${V(volts(lo))}</b> max <b>${V(volts(hi))}</b> p-p <b>${(volts(hi) - volts(lo)).toFixed(2)} V</b> mean <b>${V(sum / (z - a))}</b> rms <b>${Math.sqrt(sq / (z - a)).toFixed(2)} V</b>`;
+      if (f) m = `f <b>${f >= 1e6 ? (f / 1e6).toFixed(3) + ' MHz' : f >= 1e3 ? (f / 1e3).toFixed(3) + ' kHz' : f.toFixed(1) + ' Hz'}</b> ` + m;
+      parts.push(m);
+    }
+  }
   if (curA !== null && curB !== null) {
     const dt = Math.abs(us(curB - curA));
     let s = `A→B <b>${fmtTime(dt)}</b> = <b>${(1e6 / dt).toFixed(0)}/s</b>`;
@@ -705,6 +784,44 @@ for (const cv of $$('canvas')) {
     readout();
   });
   cv.addEventListener('mouseleave', () => { drag = null; hoverAt = null; readout(); });
+  let touch = null;
+  const spanOf = t => Math.abs(t[0].clientX - t[1].clientX);
+  cv.addEventListener('touchstart', e => {
+    if (!wave) return;
+    e.preventDefault();
+    const t = e.touches;
+    touch = t.length >= 2
+      ? { two: true, span: Math.max(20, spanOf(t)), at: sampleAt(box, (t[0].clientX + t[1].clientX) / 2), xs, xe }
+      : { two: false, x: t[0].clientX, xs, xe, moved: false };
+  }, { passive: false });
+  cv.addEventListener('touchmove', e => {
+    if (!wave || !touch) return;
+    e.preventDefault();
+    const t = e.touches;
+    if (touch.two && t.length >= 2) {
+      const k = touch.span / Math.max(20, spanOf(t));
+      let a = touch.at - (touch.at - touch.xs) * k, b = touch.at + (touch.xe - touch.at) * k;
+      if (b - a < 8) return;
+      if (b - a > wave.n) { a = 0; b = wave.n; }
+      if (a < 0) { b -= a; a = 0; } if (b > wave.n) { a -= b - wave.n; b = wave.n; }
+      xs = Math.max(0, a); xe = Math.min(wave.n, b); drawWave();
+    } else if (!touch.two) {
+      if (Math.abs(t[0].clientX - touch.x) > 6) touch.moved = true;
+      if (!touch.moved) return;
+      const ds = (t[0].clientX - touch.x) / (box.clientWidth - PAD.L - PAD.R) * (touch.xe - touch.xs);
+      let a = touch.xs - ds, b = touch.xe - ds;
+      if (a < 0) { b -= a; a = 0; } if (b > wave.n) { a -= b - wave.n; b = wave.n; }
+      xs = a; xe = b; drawWave();
+    }
+  }, { passive: false });
+  cv.addEventListener('touchend', e => {
+    if (touch && !touch.two && !touch.moved && wave && e.changedTouches.length) {
+      const at = sampleAt(box, e.changedTouches[0].clientX);
+      if (curA === null || curB !== null) { curA = at; curB = null; } else curB = at;
+      drawWave();
+    }
+    if (!e.touches.length) touch = null;
+  });
   cv.addEventListener('dblclick', () => { if (wave) { xs = 0; xe = wave.n; curA = curB = null; drawWave(); } });
 }
 for (const b of $$('.hold')) b.onclick = () => {
@@ -712,6 +829,19 @@ for (const b of $$('.hold')) b.onclick = () => {
   for (const h of $$('.hold')) { h.classList.toggle('on', held); h.textContent = held ? 'Held' : 'Hold'; }
 };
 for (const b of $$('.fit')) b.onclick = () => { if (wave) { xs = 0; xe = wave.n; curA = curB = null; drawWave(); } };
+// The visible part of the waveform as CSV: time (from the trigger if there is one) and volts.
+for (const b of $$('.csv')) b.onclick = () => {
+  if (!wave) return;
+  const a = Math.max(0, Math.floor(xs)), z = Math.min(wave.n, Math.ceil(xe)), t0 = wave.trig !== undefined ? wave.trig : 0;
+  const rows = ['t_us,volts'];
+  for (let i = a; i < z; i++) rows.push(((i - t0) * 1e6 / wave.hz).toFixed(3) + ',' + volts(wave.d[i]).toFixed(3));
+  const blob = new Blob([rows.join('\n') + '\n'], { type: 'text/csv' });
+  const el = document.createElement('a');
+  el.href = URL.createObjectURL(blob);
+  el.download = 'apre-wave-' + new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-') + '.csv';
+  el.click();
+  setTimeout(() => URL.revokeObjectURL(el.href), 1000);
+};
 
 // --- the inspector's result -------------------------------------------------------
 function mv(v) { return (v >= 0 ? '+' : '') + (v / 1000).toFixed(2) + 'V'; }
@@ -898,6 +1028,8 @@ function take(m) {
   else if (m.t === 'line') { if (link.proto < 1) showLine(m); }
   else if (m.t === 'bytes') addBytes(m.h, m.src);
   else if (m.t === 'wave') takeWave(m);
+  else if (m.t === 'capture') takeCapture(m);
+  else if (m.t === 'capdata') takeCapData(m);
   else if (m.t === 'frame') takeFrame(m);
   else if (m.t === 'state') takeState(m);
   else if (m.t === 'theme') takeTheme(m);
@@ -978,7 +1110,8 @@ function record(text) {
 
 function handle(text) {
   if (!text || text[0] !== '{') return;
-  if (text.indexOf('"t":"screen"') < 0 || text.indexOf('"t":"screen"') > 20) record(text);
+  const head = text.slice(0, 24);
+  if (head.indexOf('"t":"screen"') < 0 && head.indexOf('"t":"capdata"') < 0) record(text);
   if (paused) { pending.push(text); $('pause').textContent = 'Paused (' + pending.length + ')'; return; }
   let m;
   try { m = JSON.parse(text); } catch { return; }
@@ -992,6 +1125,7 @@ async function sendCmd(what, extra) {
   const bytes = new TextEncoder().encode(line);
   try {
     if (native) APP.send(line);
+    else if (sock && sock.readyState === 1) sock.send(line);
     else if (port && port.writable) {
       writer = writer || port.writable.getWriter();
       await writer.write(bytes);
@@ -1012,6 +1146,7 @@ function takeChunk(dec, state, bytes) {
 
 async function connect() {
   if (APP) { if (native) APP.close(); else { setState('looking for the instrument'); APP.open(); } return; }
+  if (WIFI) { if (sock) closeWs(); else openWs(); return; }
   if (port || usb) { again = null; await disconnect(); return; }
   if (!HAS_SERIAL && !HAS_USB) { setState('no Web Serial and no WebUSB here: ' + ENV); return; }
   if (!HAS_SERIAL || (ANDROID && HAS_USB)) {      // on Android, Web Serial (where there is one) does not see USB
@@ -1102,6 +1237,42 @@ async function openUsb(dev) {
     if (usb) setState('lost: ' + (e.message || e));
   }
   await disconnect(true);
+}
+
+// Over Wi-Fi: messages a line each, one or more a WebSocket frame. The bridge sends the last hello,
+// state, theme and result first. Lost (the bridge restarted, out of range):
+// tried again every 2 s until Disconnect.
+let sock = null, sockWanted = false;
+function openWs() {
+  sockWanted = true;
+  const s = new WebSocket('ws://' + location.hostname + ':81/');
+  sock = s;
+  setState('connecting over Wi-Fi to ' + location.hostname);
+  $('connect').textContent = 'Disconnect';
+  s.onopen = () => { if (sock === s) opened('connected over Wi-Fi, waiting for the instrument'); };
+  // a frame holds one line or several, each ended by '\n'
+  s.onmessage = e => { if (sock === s && typeof e.data === 'string') for (const l of e.data.split('\n')) if (l) handle(l); };
+  s.onclose = () => {
+    if (sock !== s) return;
+    sock = null;
+    link.open = false;
+    $('cmds').textContent = '';
+    $('state').classList.remove('warn');
+    if (!sockWanted) return;
+    setState('Wi-Fi lost; trying again');
+    setTimeout(() => { if (sockWanted && !sock) openWs(); }, 2000);
+  };
+}
+function closeWs() {
+  sockWanted = false;
+  const s = sock;
+  sock = null;
+  try { if (s) s.close(); } catch {}
+  link.open = false;
+  $('connect').textContent = 'Connect';
+  $('cmds').textContent = '';
+  $('state').classList.remove('warn');
+  setState('not connected');
 }
 
 // The app's side: it opens the instrument by itself (plugged in, or the app
@@ -1243,6 +1414,7 @@ $('clear').onclick = () => {
   if (link.cmd) { sendCmd('get', { what: 'insp' }); sendCmd('get', { what: 'state' }); }
 };
 setState('not connected · ' + ENV);
+if (WIFI) openWs();                                // served by the Wi-Fi bridge: connect at once
 $('copy').onclick = () => navigator.clipboard.writeText(lines.map(l => l.time.toLocaleTimeString() + '\t' + l.s).join('\n'));
 navigator.serial && navigator.serial.addEventListener('disconnect', e => { if (e.target === port) disconnect(true); });
 navigator.usb && navigator.usb.addEventListener('disconnect', e => { if (usb && e.device === usb.dev) disconnect(true); });
