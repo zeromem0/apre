@@ -143,6 +143,36 @@
   #scr { image-rendering: pixelated; image-rendering: crisp-edges; cursor: pointer; }
   .scrInfo { color: #888; font-size: 13px; padding: 6px 10px; text-align: center; }
   body.full header, body.full #insp, body.full .scrInfo { display: none !important; }
+  /* the scope: the plot, the instrument's keys beside it (under it on a phone), the figures */
+  .scTop { display: flex; gap: 18px; align-items: center; padding: 6px 16px; border-bottom: 1px solid var(--line); font-size: 15px; flex-wrap: wrap; }
+  .scTop span { color: var(--muted); } .scTop b { color: var(--text); font-weight: 600; }
+  #scRun { min-width: 56px; text-align: center; border-radius: 5px; padding: 2px 8px; border: 1px solid var(--line); color: var(--muted); }
+  #scRun.trig { color: var(--ok); border-color: var(--ok); } #scRun.stop { color: var(--err); border-color: var(--err); }
+  #scRun.wait { color: var(--accent); border-color: var(--accent); }
+  .scMain { flex: 1; min-height: 0; display: flex; }
+  .scPlot { flex: 1; min-width: 0; position: relative; }
+  .scPlot canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
+  #scAsk { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 14px; align-items: center; justify-content: center;
+           text-align: center; padding: 20px; color: var(--muted); font-size: 16px; background: var(--waveBg); }
+  #scAsk[hidden] { display: none; }
+  .scKeys { width: 216px; flex: none; overflow-y: auto; border-left: 1px solid var(--line); background: var(--panel); padding: 10px 12px;
+            display: flex; flex-direction: column; gap: 12px; }
+  .scKeys fieldset { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; min-width: 0; }
+  .scKeys legend { padding: 0 0 4px; color: var(--muted); font-size: 13px; }
+  .scKeys button { flex: 1; padding: 9px 8px; white-space: nowrap; }
+  .scKeys button:disabled { opacity: .35; cursor: default; }
+  .scKeys .val { flex: 2; text-align: center; color: var(--text); font-size: 15px; white-space: nowrap; }
+  .scMeas { display: flex; flex-wrap: wrap; gap: 4px 22px; padding: 7px 16px; border-top: 1px solid var(--line); font-size: 15px; color: var(--muted); min-height: 34px; }
+  .scMeas b { color: var(--text); font-weight: 600; } .scMeas .cur b { color: var(--accent); }
+  @media (max-width: 720px) {
+    .scTop { gap: 4px 12px; padding: 5px 10px; font-size: 13px; }
+    .scMain { flex-direction: column; }
+    .scPlot { min-height: 220px; }
+    .scKeys { width: auto; border-left: 0; border-top: 1px solid var(--line); display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; padding: 8px 10px; }
+    .scKeys .wide { grid-column: 1 / -1; }
+    .scMeas { gap: 2px 14px; padding: 5px 10px; font-size: 13px; }
+  }
+  body.scope #insp { display: none; }         /* AprecID's last result has no place over a scope */
   #note { padding: 24px; color: var(--muted); max-width: 640px; margin: auto; line-height: 1.5; }
 </style>
 </head>
@@ -158,6 +188,7 @@
     <button class="tab" data-view="vTerm">Terminal</button>
     <button class="tab" data-view="vChars">Characters</button>
     <button class="tab" data-view="vWave">Waveform</button>
+    <button class="tab" data-view="vScope">Scope</button>
     <button class="tab" data-view="vScr">Screen</button>
   </nav>
   <span class="grow"></span>
@@ -222,6 +253,24 @@
   <div class="readout mono"></div>
 </section>
 
+<section class="view" id="vScope">
+  <div class="scTop mono"><b id="scRun">—</b><span id="scInfo"></span></div>
+  <div class="scMain">
+    <div class="scPlot"><canvas id="scCv"></canvas>
+      <div id="scAsk"><span id="scAskText"></span><button id="scOpen">Open the scope</button></div></div>
+    <div class="scKeys">
+      <fieldset class="wide"><legend>Acquire</legend><button id="scRunBtn" title="R">Run</button><button class="quiet" id="scSingle" title="S: one long capture on the next trigger">Single</button><button class="quiet" id="scAuto" title="A: range, level and time base by themselves">Autoset</button></fieldset>
+      <fieldset><legend>Time / div</legend><button class="quiet" id="scT0" title="←">−</button><span class="val mono" id="scTv">—</span><button class="quiet" id="scT1" title="→">+</button></fieldset>
+      <fieldset><legend>Volts / div</legend><button class="quiet" id="scV0" title="↑">−</button><span class="val mono" id="scVv">—</span><button class="quiet" id="scV1" title="↓">+</button></fieldset>
+      <fieldset><legend>Trigger edge</legend><button class="quiet" id="scEdge" title="E">—</button></fieldset>
+      <fieldset><legend>Coupling</legend><button class="quiet" id="scCoup">—</button></fieldset>
+      <fieldset class="wide"><legend>On this page</legend><button class="quiet" id="scCur" title="C: two times and two voltages, drag them">Cursors</button><button class="quiet on" id="scPers" title="the captures before, fading">Afterglow</button></fieldset>
+      <fieldset class="wide"><button class="quiet" id="scCsv" title="what is on the plot, as time and volts">CSV</button><button class="quiet" id="scPng" title="the plot as a picture">Picture</button></fieldset>
+    </div>
+  </div>
+  <div class="scMeas mono" id="scMeas"></div>
+</section>
+
 <section class="view" id="vScr">
   <div class="scrBox"><canvas id="scr" width="320" height="240"></canvas>
     <div class="scrInfo">the instrument's screen, read again and again while this view is open; tap it: the page around it goes and comes back</div></div>
@@ -269,6 +318,7 @@ for (const b of $$('.tab')) b.onclick = () => {
   view = b.dataset.view;
   for (const t of $$('.tab')) t.classList.toggle('on', t === b);
   for (const v of $$('.view')) v.classList.toggle('on', v.id === view);
+  if (view === 'vScope') scopeOpen();
   redraw();
 };
 function redraw() {
@@ -276,6 +326,8 @@ function redraw() {
   if (cur('.bigText')) fitBig(cur('.big'), cur('.bigText'));
   if (cur('.chars')) drawChars(cur('.chars'), cur('.last'));
   if (cur('.waveBox')) drawWave();
+  document.body.classList.toggle('scope', view === 'vScope');
+  if (view === 'vScope') scopeDraw();
   if (view === 'vTerm' && termFollow) $('term').scrollTop = $('term').scrollHeight;
   if (view === 'vScr') { fitScreen(); askScreen(); }
   else document.body.classList.remove('full');
@@ -503,6 +555,7 @@ const PAD = { L: 64, R: 12, T: 34, B: 28 };
 function b64bytes(s) { const b = atob(s), a = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a; }
 
 function takeWave(m) {
+  if (m.src === 'scope') { sc.cap = ''; scopeTake({ ...m, d: b64bytes(m.d).subarray(0, m.cnt), n: m.cnt, per: m.perVolt }); }
   if (held) return;
   const old = m.cnt === undefined;              // LINK-DST 0.01..0.03: counts x16, "n" the count
   const cnt = old ? m.n : m.cnt;
@@ -534,7 +587,11 @@ function setWave(w) {
 let capJob = null;
 const CRC_T = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
 function crc32(a) { let c = 0xFFFFFFFF; for (let i = 0; i < a.length; i++) c = CRC_T[(c ^ a[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
-function capInfo(text) { for (const e of $$('.waveInfo')) e.textContent = text; }
+function capInfo(text) {
+  for (const e of $$('.waveInfo')) e.textContent = text;
+  sc.cap = text;
+  if (view === 'vScope') scopePanel();
+}
 async function takeCapture(m) {
   if (capJob) capJob.stop = true;
   const job = capJob = { m, buf: new Uint8Array(m.cnt), at: 0, stop: false, waiting: null };
@@ -558,6 +615,8 @@ async function takeCapture(m) {
   }
   if (job.stop) return;
   capJob = null;
+  sc.cap = '';
+  scopeTake({ ...m, kind: 'capture', d: job.buf, n: m.cnt, per: m.perVolt });
   setWave({ ...m, t: 'wave', src: 'scope', kind: 'capture', d: job.buf, n: m.cnt, per: m.perVolt });
 }
 function takeCapData(m) {
@@ -746,7 +805,7 @@ function readout() {
 }
 
 // zoom, move and the cursors, the same on both canvases
-for (const cv of $$('canvas')) {
+for (const cv of $$('.waveBox canvas')) {
   const box = cv.parentElement;
   let drag = null;
   cv.addEventListener('wheel', e => {
@@ -946,9 +1005,12 @@ function takeState(m) {
   // changed in the menu), once; after that it is left where the keys put it
   if (link.open && link.cmd && !link.went) {
     link.went = true;
-    if (goApp() && m.app !== goApp()) sendCmd('app', { to: goApp() });
+    if (view === 'vScope') scopeOpen();
+    else if (goApp() && m.app !== goApp()) sendCmd('app', { to: goApp() });
   }
-  const bits = [m.app === 'insp' ? 'AprecID' : m.app];
+  if (view === 'vScope') scopePanel();
+  const bits = [m.app === 'insp' ? 'AprecID' : inScope() ? 'scope' : m.app];
+  if (inScope()) bits.push(m.run);
   if (m.app === 'tester') bits.push(m.run, (m.auto ? 'auto ' : '') + (m.baud || '') + (m.fmt ? ' ' + m.fmt : ''));
   $('appstate').textContent = bits.filter(Boolean).join(' · ');
   const c = $('cmds');
@@ -1032,8 +1094,315 @@ function take(m) {
   else if (m.t === 'capdata') takeCapData(m);
   else if (m.t === 'frame') takeFrame(m);
   else if (m.t === 'state') takeState(m);
+  else if (m.t === 'ack') { const f = acks.get(m.id); if (f) { acks.delete(m.id); f(m); } }
   else if (m.t === 'theme') takeTheme(m);
   else if (m.t === 'screen') takeScreen(m);
+}
+
+// --- the scope -------------------------------------------------------------------
+// The instrument's scope view drawn as a scope draws it: 10 divisions by 8, zero
+// volts in the middle, the trigger at the centre of the time. The captures are
+// the ones the Waveform view gets ("wave" with src "scope", then "capture"); the
+// buttons press the instrument's own keys ("key"), so both always show the same.
+// 30 samples and 32 converter levels are a division, as on the instrument.
+const sc = { w: null, hist: [], zoom: 1, pan: 0, cursors: false, glow: true, cap: '', c: { ax: -2, bx: 2, ay: 2, by: -2 }, drag: null };
+const SC_DIV = 30, SC_LEV = 32, SC_PAD = { L: 62, R: 18, T: 22, B: 24 };
+const acks = new Map();                  // a command's id: what to do with its answer
+const inScope = () => !!instState && instState.app === 'logger' && instState.view === 'scope';
+const scStopped = () => (!!sc.w && sc.w.kind === 'capture') || (inScope() && instState.run === 'stop');
+
+function sig3(x) { return x >= 100 ? x.toFixed(0) : x >= 10 ? x.toFixed(1) : x.toFixed(2); }
+function fmtV(v) {
+  const a = Math.abs(v), g = v < 0 && a >= 0.00005 ? '−' : '';
+  return g + (a >= 0.9995 ? sig3(a) + ' V' : a >= 0.0995 ? (a * 1000).toFixed(0) + ' mV' : (a * 1000).toFixed(1) + ' mV');
+}
+function fmtS(s) {
+  const a = Math.abs(s), g = s < 0 ? '−' : '';
+  if (a < 1e-12) return '0 s';
+  return g + (a >= 0.9995 ? sig3(a) + ' s' : a >= 0.9995e-3 ? sig3(a * 1e3) + ' ms' : a >= 0.9995e-6 ? sig3(a * 1e6) + ' µs' : (a * 1e9).toFixed(0) + ' ns');
+}
+function fmtF(f) { return f >= 999950 ? (f / 1e6).toFixed(3) + ' MHz' : f >= 999.95 ? (f / 1e3).toFixed(3) + ' kHz' : f.toFixed(1) + ' Hz'; }
+const trim0 = s => s.replace(/(\.\d*?)0+(?= )/, '$1').replace(/\.(?= )/, '');      // "2.50 V" is "2.5 V"
+
+const scV = c => (c - sc.w.zero) / sc.w.per;                       // a level in volts
+const scTdiv = () => SC_DIV * sc.zoom / sc.w.hz;                   // seconds a division
+const scVdiv = () => SC_LEV / sc.w.per;
+
+function scopeTake(w) {
+  if (w.trig === undefined) w.trig = w.n >> 1;
+  const o = sc.w;
+  const same = o && o.kind === 'live' && w.kind === 'live' && o.hz === w.hz && o.range === w.range && o.edge === w.edge && o.coupling === w.coupling;
+  if (same) { sc.hist.push(o); if (sc.hist.length > 5) sc.hist.shift(); } else sc.hist = [];
+  if (!same) { sc.zoom = 1; sc.pan = 0; }
+  sc.w = w;
+  if (view === 'vScope') scopeDraw();
+}
+
+// The first and last sample on the plot.
+function scWindow() {
+  const half = 5 * SC_DIV * sc.zoom, mid = sc.w.trig + sc.pan;
+  return [Math.max(0, Math.ceil(mid - half)), Math.min(sc.w.n - 1, Math.floor(mid + half))];
+}
+
+// The figures of what is on the plot. The frequency from the crossings of the
+// middle, coming from a quarter of the height below it (noise crosses it many
+// times); the mean and the duty over whole periods where there are any.
+function scMeasure() {
+  const w = sc.w, [a, b] = scWindow(), m = {};
+  if (b - a < 8) return null;
+  let lo = 255, hi = 0;
+  for (let i = a; i <= b; i++) { const c = w.d[i]; if (c < lo) lo = c; if (c > hi) hi = c; }
+  const h = (hi - lo) / 4, mid = (hi + lo) / 2;
+  let low = false, first = -1, last = -1, n = 0;
+  if (h >= 2) for (let i = a + 1; i <= b; i++) {
+    const p = w.d[i - 1], c = w.d[i];
+    if (c <= mid - h) low = true;
+    else if (low && c >= mid) { low = false; last = i - 1 + (c > p && mid > p ? (mid - p) / (c - p) : 0); if (!n++) first = last; }
+  }
+  const per = n > 1 ? (last - first) / (n - 1) : 0;
+  let x0 = a, x1 = b + 1;
+  if (per >= 8) { m.f = w.hz / per; x0 = Math.floor(first); x1 = Math.floor(last); }
+  let sum = 0, up = 0;
+  for (let i = x0; i < x1; i++) { sum += w.d[i]; if (w.d[i] > mid) up++; }
+  if (m.f) m.duty = up * 100 / (x1 - x0);
+  m.max = scV(hi); m.min = scV(lo); m.pp = m.max - m.min; m.avg = scV(sum / (x1 - x0));
+  m.over = hi >= 253; m.under = lo <= 2;
+  return m;
+}
+
+function scopeDraw() {
+  scopePanel();
+  const cv = $('scCv'), box = cv.parentElement, dpr = window.devicePixelRatio || 1, W = box.clientWidth, H = box.clientHeight;
+  if (!W || !H) return;
+  cv.width = W * dpr; cv.height = H * dpr;
+  const g = cv.getContext('2d');
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const css = getComputedStyle(document.documentElement), C = n => css.getPropertyValue('--' + n).trim();
+  g.fillStyle = C('waveBg'); g.fillRect(0, 0, W, H);
+  const w = sc.w;
+  if (!w) return;
+  const { L, R, T, B } = SC_PAD, pw = W - L - R, ph = H - T - B, dx = pw / 10, dy = ph / 8, mx = L + pw / 2, my = T + ph / 2;
+  const px = v => Math.round(v * dpr) / dpr + 0.5 / dpr;             // a thin line on whole pixels
+  const X = i => mx + (i - w.trig - sc.pan) / (SC_DIV * sc.zoom) * dx, Y = c => my - (c - w.zero) / SC_LEV * dy;
+
+  // the grid: dots a fifth of a division apart, the axes unbroken with ticks
+  g.lineWidth = 1 / dpr; g.strokeStyle = C('zero'); g.globalAlpha = 0.55;
+  g.beginPath(); g.setLineDash([1.5, dy / 5 - 1.5]);
+  for (let k = 0; k <= 10; k++) if (k !== 5) { g.moveTo(px(L + k * dx), T); g.lineTo(px(L + k * dx), T + ph); }
+  g.stroke(); g.beginPath(); g.setLineDash([1.5, dx / 5 - 1.5]);
+  for (let k = 0; k <= 8; k++) if (k !== 4) { g.moveTo(L, px(T + k * dy)); g.lineTo(L + pw, px(T + k * dy)); }
+  g.stroke(); g.setLineDash([]); g.beginPath();
+  g.moveTo(px(mx), T); g.lineTo(px(mx), T + ph); g.moveTo(L, px(my)); g.lineTo(L + pw, px(my));
+  for (let k = 0; k <= 50; k++) { const x = px(L + k * dx / 5); g.moveTo(x, my - 3); g.lineTo(x, my + 3); }
+  for (let k = 0; k <= 40; k++) { const y = px(T + k * dy / 5); g.moveTo(mx - 3, y); g.lineTo(mx + 3, y); }
+  g.stroke(); g.globalAlpha = 1;
+
+  // volts on the left, time from the trigger along the bottom
+  g.font = font(12); g.fillStyle = C('muted'); g.textAlign = 'right';
+  const vEvery = dy < 26 ? 2 : 1, tEvery = dx < 62 ? 2 : 1, vd = scVdiv(), td = scTdiv(), t0 = sc.pan / w.hz;
+  // the times in one unit, with the decimals a division needs (one more when moved)
+  const most = Math.max(Math.abs(t0 - 5 * td), Math.abs(t0 + 5 * td));
+  const [u, un] = most >= 0.9995 ? [1, ' s'] : most >= 0.9995e-3 ? [1e3, ' ms'] : [1e6, ' µs'];
+  const dec = Math.min(4, Math.max(0, -Math.floor(Math.log10(td * u) + 1e-6)) + (sc.pan ? 1 : 0));
+  const tick = t => trim0((t * u).toFixed(dec).replace(/^-(?=0\.?0*$)/, '').replace('-', '−') + un);
+  for (let k = -4; k <= 4; k++) if (k % vEvery === 0) g.fillText(k ? trim0(fmtV(k * vd)) : '0 V', L - 5, Math.min(T + ph, Math.max(T + 9, my - k * dy + 4)));
+  g.textAlign = 'center';
+  for (let k = -5; k <= 5; k++) if (tEvery === 1 || k % 2 === 0) g.fillText(tick(t0 + k * td), Math.min(W - 28, mx + k * dx), H - 8);
+
+  // the traces, the older ones fading
+  g.save(); g.beginPath(); g.rect(L, T, pw, ph); g.clip();
+  g.strokeStyle = C('trace'); g.lineJoin = 'round';
+  const trace = o => {
+    const span = 10 * SC_DIV * sc.zoom, per = span / pw, s0 = o.trig + sc.pan - span / 2, xo = i => L + (i - s0) / per;
+    const a = Math.max(0, Math.floor(s0) - 1), b = Math.min(o.n - 1, Math.ceil(s0 + span) + 1);
+    g.beginPath();
+    if (per <= 4) for (let i = a; i <= b; i++) { if (i === a) g.moveTo(xo(i), Y(o.d[i])); else g.lineTo(xo(i), Y(o.d[i])); }
+    else for (let x = 0; x < pw; x++) {
+      const i0 = Math.max(0, Math.floor(s0 + x * per)), i1 = Math.min(o.n, Math.floor(s0 + (x + 1) * per) + 1);
+      if (i1 <= i0) continue;
+      let lo = 255, hi = 0;
+      for (let i = i0; i < i1; i++) { if (o.d[i] < lo) lo = o.d[i]; if (o.d[i] > hi) hi = o.d[i]; }
+      g.moveTo(L + x + .5, Y(hi)); g.lineTo(L + x + .5, Y(lo) + .8);
+    }
+    g.stroke();
+  };
+  g.lineWidth = 1.2;
+  if (sc.glow) sc.hist.forEach((o, i) => { g.globalAlpha = 0.07 + 0.05 * i; trace(o); });
+  g.globalAlpha = 1; g.lineWidth = 1.8; trace(w);
+  g.restore();
+
+  // the trigger: its level on the right, its moment on the top edge
+  g.fillStyle = C('mark');
+  const ly = Math.max(T + 5, Math.min(T + ph - 5, Y(w.level)));
+  g.beginPath(); g.moveTo(L + pw + 2, ly); g.lineTo(L + pw + 12, ly - 6); g.lineTo(L + pw + 12, ly + 6); g.fill();
+  const tx = X(w.trig);
+  if (tx >= L && tx <= L + pw) { g.beginPath(); g.moveTo(tx, T + 9); g.lineTo(tx - 6, T); g.lineTo(tx + 6, T); g.fill(); }
+
+  // the whole capture as a strip on top, the part on the plot marked
+  const sx = i => L + i / w.n * pw, [a, b] = scWindow();
+  g.fillStyle = C('line'); g.fillRect(L, 6, pw, 5);
+  g.fillStyle = C('trace'); g.globalAlpha = 0.6; g.fillRect(sx(a), 6, Math.max(3, sx(b) - sx(a)), 5); g.globalAlpha = 1;
+  g.fillStyle = C('mark'); g.fillRect(sx(w.trig) - 1, 4, 2, 9);
+
+  if (sc.cursors) {
+    g.font = font(12); g.textAlign = 'left'; g.lineWidth = 1;
+    for (const [k, name, vert] of [['ax', 'A', 1], ['bx', 'B', 1], ['ay', 'A', 0], ['by', 'B', 0]]) {
+      const v = sc.c[k];
+      g.strokeStyle = g.fillStyle = C(name === 'A' ? 'accent' : 'thr'); g.setLineDash(name === 'A' ? [] : [7, 4]);
+      g.beginPath();
+      if (vert) { const x = px(mx + v * dx); g.moveTo(x, T); g.lineTo(x, T + ph); g.stroke(); g.fillText(name, x + 4, T + ph - 6); }
+      else { const y = px(my - v * dy); g.moveTo(L, y); g.lineTo(L + pw, y); g.stroke(); g.fillText(name, L + 4, y - 4); }
+    }
+    g.setLineDash([]);
+  }
+  sc.geo = { L, T, pw, ph, dx, dy, mx, my };
+}
+
+// Everything around the plot: the line on top, the values between the buttons, the figures.
+function scopePanel() {
+  const w = sc.w, here = inScope(), live = link.open && link.cmd, stop = scStopped();
+  const ask = w ? (live && !here ? 'the instrument has left the scope' : '')
+    : !link.open ? 'connect the instrument: its scope shows here' : !here ? 'the instrument is in another app' : 'waiting for a capture';
+  $('scAsk').hidden = !ask; $('scAskText').textContent = ask; $('scOpen').hidden = !live || here;
+  for (const b of ['scRunBtn', 'scSingle']) $(b).disabled = !live || !here;
+  // on a stopped capture these keys do something else on the instrument
+  for (const b of ['scAuto', 'scV0', 'scV1', 'scEdge', 'scCoup']) $(b).disabled = !live || !here || stop;
+  for (const b of ['scT0', 'scT1']) $(b).disabled = !w || (!stop && !(live && here));
+  const wait = here && instState.run === 'single' && !stop, st = $('scRun');
+  st.textContent = !w && !here ? '—' : stop ? 'STOP' : wait ? 'WAIT' : w && w.auto ? 'AUTO' : "T'D";
+  st.className = stop ? 'stop' : wait ? 'wait' : w && !w.auto ? 'trig' : '';
+  $('scRunBtn').textContent = stop ? 'Run' : 'Stop';
+  if (!w) { $('scInfo').textContent = ''; $('scMeas').textContent = ''; return; }
+  const tdiv = trim0(fmtS(scTdiv())), vdiv = trim0(fmtV(scVdiv())), fall = w.edge === 'fall', coup = (w.coupling || 'dc').toUpperCase();
+  $('scTv').textContent = tdiv; $('scVv').textContent = vdiv;
+  $('scEdge').textContent = fall ? '↓ falling' : '↑ rising';
+  $('scCoup').textContent = coup;
+  $('scInfo').innerHTML = `<b>${tdiv}</b>/div &nbsp; <b>${vdiv}</b>/div ${coup} &nbsp; T ${fall ? '↓' : '↑'} <b>${fmtV(scV(w.level))}</b> &nbsp; ${fmtRate(w.hz)} · ${w.n} samples` +
+    (sc.cap ? ' &nbsp; ' + sc.cap : '');
+  const m = scMeasure(), out = [];
+  if (m) {
+    const V = (n, v, off) => out.push(`<span>${n} <b>${off ? '&gt;' : ''}${fmtV(v)}</b></span>`);
+    V('Vpp', m.pp, m.over || m.under); V('max', m.max, m.over); V('min', m.min, m.under); V('avg', m.avg, false);
+    if (m.f) out.push(`<span>f <b>${fmtF(m.f)}</b></span><span>T <b>${fmtS(1 / m.f)}</b></span><span>duty <b>${m.duty.toFixed(1)} %</b></span>`);
+  }
+  if (sc.cursors) {
+    const c = sc.c, dt = Math.abs(c.bx - c.ax) * scTdiv(), dv = Math.abs(c.by - c.ay) * scVdiv();
+    out.push(`<span class="cur">Δt <b>${fmtS(dt)}</b></span><span class="cur">1/Δt <b>${dt ? fmtF(1 / dt) : '—'}</b></span>` +
+      `<span class="cur">A <b>${fmtV(c.ay * scVdiv())}</b></span><span class="cur">B <b>${fmtV(c.by * scVdiv())}</b></span><span class="cur">ΔV <b>${fmtV(dv)}</b></span>`);
+  }
+  $('scMeas').innerHTML = out.join('');
+}
+
+// The scope opened on the instrument: "app" from v0.74 on; before that it was a
+// view of the Logger, a MODE away.
+function scopeOpen() {
+  if (!link.open || !link.cmd || inScope()) return;
+  sendCmd('app', { to: 'scope' });
+  acks.set(cmdId, m => {
+    if (m.ok) return;
+    sendCmd('app', { to: 'logger' });
+    setTimeout(() => { if (!inScope()) scKey('mode'); }, 700);
+  });
+}
+const scKey = (k, ms) => sendCmd('key', { k, ms: ms || 200 });
+// The time a division one step up or down the scope's 1-2-5, no further than the whole capture.
+function scTStep(d) {
+  const now = scTdiv(), all = sc.w.n / sc.w.hz / 10;
+  let e = Math.floor(Math.log10(now) + 1e-6), i = [1, 2, 5].findIndex(m => now < m * 1.02 * Math.pow(10, e));
+  if (i < 0) { i = 0; e++; }
+  if (d > 0) { if (now >= all) return 1; if (++i > 2) { i = 0; e++; } }
+  else if (now < [1, 2, 5][i] * 1.02 * Math.pow(10, e) && --i < 0) { i = 2; e--; }
+  const r = [1, 2, 5][i] * Math.pow(10, e) / now;
+  return sc.zoom * r < 1 / 16 ? 1 : r;           // two samples a division, no closer
+}
+function scZoom(k, at) {                          // on a stopped capture: about the sample "at"
+  const w = sc.w, z = Math.min(Math.max(1, 5 * w.n / (10 * SC_DIV)), Math.max(1 / 16, sc.zoom * k));
+  if (at === undefined) at = w.trig + sc.pan;
+  sc.pan = at - (at - w.trig - sc.pan) * z / sc.zoom - w.trig;
+  sc.zoom = z;
+  scPan(0);
+}
+function scPan(ds) {
+  const w = sc.w, half = Math.min(5 * SC_DIV * sc.zoom, w.n / 2);
+  sc.pan = Math.max(half, Math.min(w.n - half, w.trig + sc.pan + ds)) - w.trig;
+  scopeDraw();
+}
+const scStep = d => { if (scStopped()) scZoom(scTStep(d)); else scKey(d > 0 ? 'right' : 'left'); };
+for (const [id, f] of [
+  ['scRunBtn', () => scKey('run')], ['scSingle', () => scKey('ok')], ['scAuto', () => scKey('auto')],
+  ['scEdge', () => scKey('auto', 1000)], ['scCoup', () => scKey('power', 150)],
+  ['scT0', () => scStep(-1)], ['scT1', () => scStep(1)], ['scV0', () => scKey('up')], ['scV1', () => scKey('down')],
+  ['scOpen', scopeOpen],
+  ['scCur', () => { sc.cursors = !sc.cursors; $('scCur').classList.toggle('on', sc.cursors); scopeDraw(); }],
+  ['scPers', () => { sc.glow = !sc.glow; $('scPers').classList.toggle('on', sc.glow); scopeDraw(); }],
+]) $(id).onclick = f;
+function scSave(href, ext) {
+  const a = document.createElement('a');
+  a.href = href; a.download = 'apre-scope-' + new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-') + ext; a.click();
+}
+$('scPng').onclick = () => { if (sc.w) scSave($('scCv').toDataURL('image/png'), '.png'); };
+$('scCsv').onclick = () => {
+  if (!sc.w) return;
+  const [a, b] = scWindow(), rows = ['t_us,volts'];
+  for (let i = a; i <= b; i++) rows.push(((i - sc.w.trig) * 1e6 / sc.w.hz).toFixed(3) + ',' + scV(sc.w.d[i]).toFixed(4));
+  const u = URL.createObjectURL(new Blob([rows.join('\n') + '\n'], { type: 'text/csv' }));
+  scSave(u, '.csv');
+  setTimeout(() => URL.revokeObjectURL(u), 1000);
+};
+document.addEventListener('keydown', e => {
+  if (view !== 'vScope' || e.ctrlKey || e.metaKey || e.altKey || /INPUT|SELECT/.test(e.target.tagName)) return;
+  const id = { ArrowLeft: 'scT0', ArrowRight: 'scT1', ArrowUp: 'scV0', ArrowDown: 'scV1', KeyR: 'scRunBtn', KeyS: 'scSingle',
+               KeyA: 'scAuto', KeyE: 'scEdge', KeyC: 'scCur' }[e.code];
+  if (!id) return;
+  e.preventDefault();
+  if (!e.repeat && !$(id).disabled) $(id).click();
+});
+// On the plot: the cursors dragged; a stopped capture moved, and zoomed with the wheel or two fingers.
+{
+  const cv = $('scCv'), pts = new Map();
+  let pinch = 0;
+  const at = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  const sampleOf = x => sc.w.trig + sc.pan + (x - sc.geo.mx) / sc.geo.dx * SC_DIV * sc.zoom;
+  const near = (x, y) => {
+    if (!sc.cursors) return null;
+    const G = sc.geo;
+    let best = null, d = 12;
+    for (const k of ['ax', 'bx']) { const e = Math.abs(x - G.mx - sc.c[k] * G.dx); if (e < d) { d = e; best = k; } }
+    for (const k of ['ay', 'by']) { const e = Math.abs(y - G.my + sc.c[k] * G.dy); if (e < d) { d = e; best = k; } }
+    return best;
+  };
+  cv.addEventListener('pointerdown', e => {
+    if (!sc.w || !sc.geo) return;
+    const [x, y] = at(e);
+    try { cv.setPointerCapture(e.pointerId); } catch {}
+    pts.set(e.pointerId, x);
+    if (pts.size === 2) { const [p, q] = [...pts.values()]; pinch = Math.max(20, Math.abs(p - q)); sc.drag = null; }
+    else sc.drag = { k: near(x, y), x };
+  });
+  cv.addEventListener('pointermove', e => {
+    if (!sc.w || !sc.geo) return;
+    const [x, y] = at(e), G = sc.geo;
+    if (pts.has(e.pointerId)) pts.set(e.pointerId, x);
+    if (pts.size === 2) {
+      if (!scStopped()) return;
+      const [p, q] = [...pts.values()], s = Math.max(20, Math.abs(p - q));
+      scZoom(pinch / s, sampleOf((p + q) / 2)); pinch = s;
+      return;
+    }
+    if (!sc.drag) { const k = near(x, y); cv.style.cursor = k ? (k[1] === 'x' ? 'ew-resize' : 'ns-resize') : scStopped() ? 'grab' : 'default'; return; }
+    if (sc.drag.k) {
+      const t = sc.drag.k[1] === 'x', v = t ? (x - G.mx) / G.dx : (G.my - y) / G.dy, m = t ? 5 : 4;
+      sc.c[sc.drag.k] = Math.max(-m, Math.min(m, v));
+      scopeDraw();
+    } else if (scStopped()) { const ds = (sc.drag.x - x) / G.dx * SC_DIV * sc.zoom; sc.drag.x = x; scPan(ds); }
+  });
+  for (const t of ['pointerup', 'pointercancel']) cv.addEventListener(t, e => { pts.delete(e.pointerId); sc.drag = null; });
+  cv.addEventListener('wheel', e => {
+    if (!sc.w || !sc.geo || !scStopped()) return;
+    e.preventDefault();
+    scZoom(scTStep(e.deltaY < 0 ? -1 : 1), sampleOf(at(e)[0]));
+  }, { passive: false });
+  cv.addEventListener('dblclick', () => { if (sc.w && scStopped()) { sc.zoom = 1; sc.pan = 0; scPan(0); } });
 }
 
 // --- the instrument's screen -------------------------------------------------------
@@ -1310,7 +1679,9 @@ async function disconnect(lost) {
     try { await u.dev.close(); } catch {}
   }
   reader = null;
+  instState = null;
   $('connect').textContent = 'Connect';
+  if (view === 'vScope') scopePanel();
   $('cmds').textContent = '';
   if (lost && again) setState('lost; it is opened again when the instrument comes back');
   else if (!lost) setState('not connected');
@@ -1407,6 +1778,7 @@ $('clear').onclick = () => {
   for (const t of $$('.bigText')) { t.className = 'bigText mono empty'; t.textContent = 'a line read by the instrument shows here, big'; }
   pending.length = 0; if (paused) setPaused(false);
   wave = null; curA = curB = hoverAt = null;
+  sc.w = null; sc.hist = [];
   for (const e of $$('.waveInfo')) e.textContent = 'no waveform yet';
   lastInsp = null; $('insp').textContent = ''; $('insp').classList.add('empty');
   $('inspBig').innerHTML = "<div class=\"facts\">AprecID's result and the frames it took apart show here</div>";
