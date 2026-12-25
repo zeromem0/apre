@@ -13,6 +13,15 @@ The Screen tab shows the instrument itself, its live screen and its keys, which 
 
 ![The Screen tab: the DST-210 on its multimeter and the DSO-510 on its oscilloscope, drawn in outline](docs/screen.png)
 
+The other tabs, on readings taken with a DSO-510 and a DST-210:
+
+| | |
+|---|---|
+| [![The Scope tab: a 1 kHz square wave](docs/scope.png)](docs/scope.png)<br>**Scope**: the instrument's oscilloscope, its controls, cursors, CSV and picture | [![The DMM tab: 1.2382 VAC at 1000 Hz](docs/dmm.png)](docs/dmm.png)<br>**DMM**: the multimeter of the DST-210, with its figures and a graph |
+| [![The All tab: the last line, the characters and the waveform together](docs/all.png)](docs/all.png)<br>**All**: the result, the line, the characters and the waveform together | [![The Line tab: the last line in large letters](docs/line.png)](docs/line.png)<br>**Line**: the last line, as big as it fits |
+| [![The Terminal tab: the text in lines](docs/terminal.png)](docs/terminal.png)<br>**Terminal**: the text, line under line | [![The Characters tab: every character with its hex value](docs/characters.png)](docs/characters.png)<br>**Characters**: each one with its hex value |
+| [![The Waveform tab: the serial line as sampled](docs/waveform.png)](docs/waveform.png)<br>**Waveform**: the line as sampled, with zoom and cursors |   |
+
 **Open it:** https://zeromem0.github.io/apre/
 
 - On a PC: Chrome or Edge (Web Serial). On Android: Chrome, with a USB-C OTG cable (WebUSB).
