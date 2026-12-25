@@ -8,6 +8,11 @@ the text it reads, the frames it takes apart (LIN, Modbus RTU), and the waveform
 
 The same as a video: [`docs/demo.mp4`](docs/demo.mp4).
 
+The Screen tab shows the instrument itself, its live screen and its keys, which work from the page
+(DST-210 and DSO-510 with [aprecio](https://github.com/zeromem0/aprecio)):
+
+![The Screen tab: the DST-210 on its multimeter and the DSO-510 on its oscilloscope, drawn in outline](docs/screen.png)
+
 **Open it:** https://zeromem0.github.io/apre/
 
 - On a PC: Chrome or Edge (Web Serial). On Android: Chrome, with a USB-C OTG cable (WebUSB).
