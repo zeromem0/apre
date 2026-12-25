@@ -23,6 +23,10 @@
                font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
   body { display: flex; flex-direction: column; }
   .mono { font-family: var(--mono); font-variant-ligatures: none; }
+  /* the instrument's own letters and digits (DIN 1451, all digits of one width), for what is measured; characters read stay in --mono */
+  /*din*/ @font-face { font-family: apreDIN; src: url(data:font/woff;base64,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) format("woff"); } /*end din*/
+  .din { font-family: apreDIN, system-ui, sans-serif; font-weight: 400 !important; }
+  .din b, .din .val { font-weight: 400 !important; }
   header { display: flex; align-items: center; gap: 10px; padding: 8px 16px;
            background: var(--panel); border-bottom: 1px solid var(--line); flex-wrap: wrap; }
   header h1 { font-size: 16px; margin: 0; font-weight: 600; }
@@ -108,10 +112,26 @@
   #tabs, #more { display: contents; }         /* on a PC the groups are not seen */
   #menuBtn { display: none; }
   #insp.empty { display: none; }              /* no result yet: no empty bar */
+  #brk { display: none; }
+
+  /* On a PC two rows. Above, what never moves: the tabs, Pause, Clear, Connect. Below, the words that
+     change length (the state, the app, its commands) with nothing after them that they could push: in one
+     row a "SILENT 5 s" moved every button, and a click meant for one fell on the next. */
+  @media (min-width: 721px) and (min-height: 501px) {
+    header { row-gap: 6px; }
+    #tabs { display: flex; gap: 10px; order: 1; flex-wrap: wrap; margin-left: 14px; }
+    header .grow { order: 2; }
+    #pause, #clear, #connect { order: 3; }
+    #pause { min-width: 122px; } #connect { min-width: 112px; }
+    #brk { display: block; order: 4; width: 100%; height: 0; }
+    #state { order: 5; } #appstate { order: 6; margin-left: 8px; } #cmds { order: 7; }
+    #more { display: flex; align-items: center; gap: 10px; order: 9; margin-left: auto; }
+    #goApp { width: 190px; }
+  }
 
   /* A phone: the name, the state and Connect on one row; the tabs on one that scrolls
      sideways; the commands and the rarely used buttons behind the menu. */
-  @media (max-width: 720px) {
+  @media (max-width: 720px), (max-height: 500px) {
     header { gap: 6px; padding: 6px 10px; }
     header h1 { font-size: 15px; order: 0; }
     #state { order: 1; flex: 1; min-width: 0; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -140,17 +160,45 @@
   #allLine { flex: 2; } #allChars { flex: 3; } #allWave { flex: 4; }
   /* the instrument's screen: its own pixels, each a whole number of the device's */
   .scrBox { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; background: #000; overflow: hidden; }
-  #scr { image-rendering: pixelated; image-rendering: crisp-edges; cursor: pointer; }
+  #scr { image-rendering: pixelated; image-rendering: crisp-edges; cursor: pointer; display: block; }
+  /* its front: the screen, and its keys beside it, or under it where the page is tall */
+  .face { display: flex; align-items: center; justify-content: center; gap: 22px; }
+  .face.keys { background: #2b2e33; border: 1px solid #4a4e55; border-radius: 22px; padding: 18px; }
+  .face.tall { flex-direction: column; gap: 14px; }
+  .face.keys .glass { border: 6px solid #0c0d0f; border-radius: 8px; }
+  #scrKeys { display: none; }
+  .face.keys #scrKeys { display: grid; grid-template-columns: repeat(3, 72px); gap: 10px; }
+  #scrKeys button { height: 54px; padding: 0; border-radius: 12px; background: #50555d; color: #f4f4f2; border: 1px solid #6b7079; border-bottom-width: 4px;
+                    font-size: 15px; touch-action: none; user-select: none; -webkit-user-select: none; }
+  #scrKeys button.arrow { font-size: 20px; }
+  #scrKeys button[data-k=run] { background: #a63c2e; border-color: #c2594b; }
+  #scrKeys button.down { transform: translateY(2px); border-bottom-width: 2px; filter: brightness(1.3); }
+  #scrKeys button.long { outline: 2px solid #f4b042; }
+  /* the instrument drawn in outline, the live screen in it, its keys pressable; --s the scale of the drawing (FACES) */
+  #photo { display: none; position: relative; flex: none; overflow: hidden; width: calc(var(--pw) * 1px * var(--s)); height: calc(var(--ph) * 1px * var(--s)); }
+  #photo svg { position: absolute; left: 0; top: 0; width: 100%; height: auto; fill: none; stroke: #7d848e; stroke-width: 2; stroke-linejoin: round; }
+  #photo svg .in { fill: #15171a; } #photo svg .case { fill: #24272c; } #photo svg .thin { stroke-width: 1.2; stroke: #5c626b; }
+  .face.photo #photo { display: block; }
+  .face.photo.only .glass { display: none; }
+  .face.photo { gap: 34px; }
+  #scrP { position: absolute; cursor: pointer; background: #000; }
+  #photo button { position: absolute; left: calc(var(--x) * 1px * var(--s)); top: calc(var(--y) * 1px * var(--s)); width: calc(var(--w) * 1px * var(--s)); height: calc(var(--h) * 1px * var(--s));
+                  min-width: 0; min-height: 0; margin: 0; padding: 0; border: 1px solid #7d848e; background: #30343a; color: #e4e6e9; line-height: 1; font-size: calc(12px * var(--s)); border-radius: calc(5px * var(--s)); touch-action: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+  #photo button:hover { background: #3d424a; }
+  #photo button.down { background: rgba(110,175,255,.45); }
+  #photo button.long { background: rgba(244,176,66,.55); }
+  #photo button[data-k=power] { font-size: calc(9px * var(--s)); }
   .scrInfo { color: #888; font-size: 13px; padding: 6px 10px; text-align: center; }
   body.full header, body.full #insp, body.full .scrInfo { display: none !important; }
   /* the scope: the plot, the instrument's keys beside it (under it on a phone), the figures */
   .scTop { display: flex; gap: 18px; align-items: center; padding: 6px 16px; border-bottom: 1px solid var(--line); font-size: 15px; flex-wrap: wrap; }
   .scTop span { color: var(--muted); } .scTop b { color: var(--text); font-weight: 600; }
-  #scRun { min-width: 56px; text-align: center; border-radius: 5px; padding: 2px 8px; border: 1px solid var(--line); color: var(--muted); }
+  #scRun { min-width: 52px; text-align: center; border-radius: 5px; padding: 2px 8px; border: 1px solid var(--line); color: var(--muted); }
   #scRun.trig { color: var(--ok); border-color: var(--ok); } #scRun.stop { color: var(--err); border-color: var(--err); }
   #scRun.wait { color: var(--accent); border-color: var(--accent); }
   .scMain { flex: 1; min-height: 0; display: flex; }
-  .scPlot { flex: 1; min-width: 0; position: relative; }
+  .scLeft { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; }      /* the figures belong to the plot, not under the keys */
+  .scPlot { flex: 1; min-width: 0; min-height: 0; position: relative; }
   .scPlot canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
   #scAsk { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 14px; align-items: center; justify-content: center;
            text-align: center; padding: 20px; color: var(--muted); font-size: 16px; background: var(--waveBg); }
@@ -159,21 +207,82 @@
             display: flex; flex-direction: column; gap: 12px; }
   .scKeys fieldset { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; min-width: 0; }
   .scKeys legend { padding: 0 0 4px; color: var(--muted); font-size: 13px; }
-  .scKeys button { flex: 1; padding: 9px 8px; white-space: nowrap; }
+  .scKeys button { flex: 1 1 0; height: 38px; padding: 0 4px; line-height: 1; white-space: nowrap; overflow: hidden; }
   .scKeys button.quiet { color: var(--text); }          /* muted looked switched off */
   .scKeys button.quiet.on { color: var(--accent); }
   .scKeys button:disabled { opacity: .35; cursor: default; }
-  .scKeys .val { flex: 2; text-align: center; color: var(--text); font-size: 15px; white-space: nowrap; }
+  .scKeys .val { flex: 2 1 0; text-align: center; color: var(--text); font-size: 15px; white-space: nowrap; }
   .scMeas { display: flex; flex-wrap: wrap; gap: 4px 22px; padding: 7px 16px; border-top: 1px solid var(--line); font-size: 15px; color: var(--muted); min-height: 34px; }
   .scMeas b { color: var(--text); font-weight: 600; } .scMeas .cur b { color: var(--accent); }
-  @media (max-width: 720px) {
-    .scTop { gap: 4px 12px; padding: 5px 10px; font-size: 13px; }
-    .scMain { flex-direction: column; }
-    .scPlot { min-height: 220px; }
-    .scKeys { width: auto; border-left: 0; border-top: 1px solid var(--line); display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; padding: 8px 10px; }
-    .scKeys .wide { grid-column: 1 / -1; }
-    .scMeas { gap: 2px 14px; padding: 5px 10px; font-size: 13px; }
+  .scMeas span { white-space: nowrap; }
+  @media (max-height: 500px) and (min-width: 721px) {     /* a phone on its side: one row on top */
+    header { padding: 4px 10px; flex-wrap: nowrap; }
+    header.open { flex-wrap: wrap; }
+    #state { flex: 0 1 auto; max-width: 150px; }
+    #tabs { order: 1; flex: 1 1 0; width: auto; min-width: 0; }
+    #tabs .tab, #menuBtn, #connect { padding: 5px 10px; }
   }
+  @media (max-width: 720px) {
+    .scTop { gap: 8px; padding: 5px 8px; font-size: 13px; flex-wrap: nowrap; white-space: nowrap; overflow: hidden; }
+    .scTop .rate { display: none; }
+    .scMain { flex-direction: column; }
+    .scPlot { min-height: 180px; }
+    .scKeys { width: auto; border-left: 0; border-top: 1px solid var(--line); display: grid; grid-template-columns: repeat(12, 1fr);
+              gap: 6px; padding: 8px 10px; overflow: visible; }
+    .scKeys legend { display: none; }
+    .scKeys fieldset { display: contents; }
+    .scKeys fieldset.step { display: flex; grid-column: span 6; gap: 0; border: 1px solid var(--line); border-radius: 6px; }
+    .scKeys .step button { border: 0; font-size: 18px; }
+    .scKeys .val { font-size: 14px; }
+    .scKeys .val::after { content: '/div'; color: var(--muted); font-size: 12px; }
+    .scKeys button { grid-column: span 4; }
+    .scKeys .small { height: 32px; font-size: 13px; }
+    .scMeas { display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; gap: 2px 8px; padding: 5px 10px; font-size: 12px; min-height: 0; }
+  }
+  @media (max-height: 500px) and (min-width: 721px) {     /* a phone on its side */
+    .scKeys { width: 190px; gap: 6px; padding: 6px 10px; }
+    .scKeys legend { display: none; }
+    .scKeys button { height: 30px; font-size: 12px; padding: 0 2px; }
+    .scTop, .scMeas { padding: 3px 12px; font-size: 13px; min-height: 0; }
+  }
+
+  /* the multimeter */
+  .dmBody { flex: 1; min-height: 0; position: relative; display: flex; flex-direction: column; }
+  .dmMain { display: flex; align-items: center; gap: 24px; padding: 10px 24px 4px; }
+  .dmRead { flex: 1; min-width: 0; text-align: right; }
+  .dmBig { display: flex; justify-content: flex-end; align-items: flex-start; gap: .12em; font-size: min(13vw, 28vh, 220px); line-height: 1.05; white-space: nowrap; }
+  #dmUnit { font-size: .34em; margin-top: .22em; min-width: 3.1em; text-align: left; }
+  .dmSub { display: flex; justify-content: flex-end; gap: 14px; min-height: 32px; font-size: 22px; color: var(--muted); }
+  #dmHz { color: var(--text); }
+  #dmHigh { color: var(--err); border: 1px solid var(--err); border-radius: 5px; font-size: 15px; font-weight: 600; padding: 3px 10px; align-self: center; }
+  .dmStat { flex: none; border-collapse: collapse; font-size: 19px; }
+  .dmStat td { padding: 5px 10px; text-align: right; white-space: nowrap; }
+  .dmStat td:first-child { color: var(--muted); text-align: left; } .dmStat td:last-child { color: var(--muted); font-size: 14px; }
+  #dmBar { width: 100%; height: 42px; flex: none; }
+  .dmChart { flex: 1; min-height: 90px; position: relative; border-top: 1px solid var(--line); }
+  #dmTrend { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .dmKeys { display: flex; gap: 8px; padding: 8px 16px; border-top: 1px solid var(--line); background: var(--panel); }
+  .dmKeys button { height: 38px; padding: 0 14px; line-height: 1; white-space: nowrap; } .dmKeys button.quiet { color: var(--text); }
+  .dmKeys button.quiet.on { color: var(--accent); border-color: var(--accent); }
+  .dmKeys button:disabled { opacity: .35; cursor: default; }
+  #dmAsk { position: absolute; inset: 0; z-index: 1; display: flex; flex-direction: column; gap: 14px; align-items: center; justify-content: center;
+           text-align: center; padding: 20px; color: var(--muted); font-size: 16px; background: var(--bg); }
+  #dmAsk[hidden], #dmHigh[hidden], #dmHeld[hidden] { display: none; }
+  #dmHeld { color: var(--err); font-weight: 600; }
+  @media (max-width: 720px) {
+    .dmMain { flex-direction: column; align-items: stretch; gap: 4px; padding: 8px 10px 2px; }
+    .dmBig { font-size: min(19vw, 22vh); }
+    .dmStat { width: 100%; font-size: 16px; } .dmStat td { padding: 3px 6px; }
+    .dmKeys { display: grid; grid-template-columns: repeat(12, 1fr); gap: 6px; padding: 8px 10px; }
+    .dmKeys .grow { display: none; }
+    .dmKeys button { grid-column: span 4; padding: 0 4px; } .dmKeys .dmSpan, .dmKeys #dmCsv { grid-column: span 3; height: 32px; font-size: 13px; }
+  }
+  @media (max-height: 500px) and (min-width: 721px) {
+    .dmMain { padding: 2px 16px; } .dmBig { font-size: min(13vw, 25vh); } .dmSub { font-size: 16px; min-height: 22px; }
+    .dmStat { font-size: 15px; } .dmStat td { padding: 2px 8px; }
+    .dmKeys { padding: 4px 12px; } .dmKeys button { height: 30px; font-size: 13px; }
+  }
+
   body.scope #insp { display: none; }         /* AprecID's last result has no place over a scope */
   #note { padding: 24px; color: var(--muted); max-width: 640px; margin: auto; line-height: 1.5; }
 </style>
@@ -191,6 +300,7 @@
     <button class="tab" data-view="vChars">Characters</button>
     <button class="tab" data-view="vWave">Waveform</button>
     <button class="tab" data-view="vScope">Scope</button>
+    <button class="tab" data-view="vDmm">DMM</button>
     <button class="tab" data-view="vScr">Screen</button>
   </nav>
   <span class="grow"></span>
@@ -199,8 +309,8 @@
   <button class="quiet" id="pause" title="Space">Pause</button>
   <button class="quiet" id="clear" title="a clean screen; the instrument sends its result and state again">Clear</button>
   <span id="more">
-    <label title="the app the instrument goes to when the page connects, and now">app
-      <select id="goApp"><option value="insp">AprecID</option><option value="tester">RS232 Tester</option><option value="">as it is</option></select></label>
+    <label title="the app the instrument is in; the one chosen here is also where it goes when the page connects">app
+      <select id="goApp"><option value="insp">AprecID</option><option value="tester">RS232 Tester</option><option value="scope">Oscilloscope</option><option value="logger">Logger</option><option value="dmm">DMM</option><option value="menu">Menu</option><option value="" id="goElse">on connecting: as it is</option></select></label>
     <label><input type="checkbox" id="beep" checked> beep</label>
     <button class="quiet" id="copy">Copy all</button>
     <button class="quiet" id="save" title="the session, as received, to a file">Save</button>
@@ -211,6 +321,7 @@
   </span>
   <button class="quiet" id="menuBtn" title="more">⋯</button>
   <button id="connect">Connect</button>
+  <i id="brk"></i>
 </header>
 <section id="insp" class="empty"></section>
 
@@ -221,7 +332,7 @@
     <div class="waveBar"><span class="waveInfo">no waveform yet</span><span class="grow"></span>
       <button class="quiet hold">Hold</button><button class="quiet fit">Fit</button><button class="quiet csv">CSV</button></div>
     <div class="waveBox"><canvas></canvas></div>
-    <div class="readout mono"></div>
+    <div class="readout din"></div>
   </div>
 </section>
 
@@ -252,30 +363,68 @@
     <button class="quiet hold">Hold</button><button class="quiet fit">Fit</button><button class="quiet csv">CSV</button>
     <span>wheel or two fingers: zoom &nbsp; drag: move &nbsp; click or tap: cursor A, B &nbsp; double click: all</span></div>
   <div class="waveBox"><canvas></canvas></div>
-  <div class="readout mono"></div>
+  <div class="readout din"></div>
 </section>
 
 <section class="view" id="vScope">
-  <div class="scTop mono"><b id="scRun">—</b><span id="scInfo"></span></div>
+  <div class="scTop din"><b id="scRun">—</b><span id="scInfo"></span></div>
   <div class="scMain">
-    <div class="scPlot"><canvas id="scCv"></canvas>
+    <div class="scLeft"><div class="scPlot"><canvas id="scCv"></canvas>
       <div id="scAsk"><span id="scAskText"></span><button id="scOpen">Open the scope</button></div></div>
+      <div class="scMeas din" id="scMeas"></div></div>
     <div class="scKeys">
       <fieldset class="wide"><legend>Acquire</legend><button id="scRunBtn" title="R">Run</button><button class="quiet" id="scSingle" title="S: one long capture on the next trigger">Single</button><button class="quiet" id="scAuto" title="A: range, level and time base by themselves">Autoset</button></fieldset>
-      <fieldset><legend>Time / div</legend><button class="quiet" id="scT0" title="←">−</button><span class="val mono" id="scTv">—</span><button class="quiet" id="scT1" title="→">+</button></fieldset>
-      <fieldset><legend>Volts / div</legend><button class="quiet" id="scV0" title="↑">−</button><span class="val mono" id="scVv">—</span><button class="quiet" id="scV1" title="↓">+</button></fieldset>
+      <fieldset class="step"><legend>Time / div</legend><button class="quiet" id="scT0" title="←">−</button><span class="val din" id="scTv">—</span><button class="quiet" id="scT1" title="→">+</button></fieldset>
+      <fieldset class="step"><legend>Volts / div</legend><button class="quiet" id="scV0" title="↑">−</button><span class="val din" id="scVv">—</span><button class="quiet" id="scV1" title="↓">+</button></fieldset>
       <fieldset><legend>Trigger edge</legend><button class="quiet" id="scEdge" title="E">—</button></fieldset>
       <fieldset><legend>Coupling</legend><button class="quiet" id="scCoup">—</button></fieldset>
-      <fieldset class="wide"><legend>On this page</legend><button class="quiet" id="scCur" title="C: two times and two voltages, drag them">Cursors</button><button class="quiet on" id="scPers" title="the captures before, fading">Afterglow</button></fieldset>
-      <fieldset class="wide"><button class="quiet" id="scCsv" title="what is on the plot, as time and volts">CSV</button><button class="quiet" id="scPng" title="the plot as a picture">Picture</button></fieldset>
+      <fieldset class="wide"><legend>On this page</legend><button class="quiet" id="scCur" title="C: two times and two voltages, drag them">Cursors</button><button class="quiet small on" id="scPers" title="the captures before, fading">Afterglow</button></fieldset>
+      <fieldset class="wide"><button class="quiet small" id="scCsv" title="what is on the plot, as time and volts">CSV</button><button class="quiet small" id="scPng" title="the plot as a picture">Picture</button></fieldset>
     </div>
   </div>
-  <div class="scMeas mono" id="scMeas"></div>
+</section>
+
+<section class="view" id="vDmm">
+  <div class="scTop din"><span>knob <b id="dmPos">—</b></span><span id="dmRange"></span><span id="dmHeld" hidden>HOLD</span></div>
+  <div class="dmBody">
+    <div id="dmAsk"><span id="dmAskText"></span><button id="dmOpen">Open the DMM</button></div>
+    <div class="dmMain din">
+      <div class="dmRead"><div class="dmBig"><span id="dmVal">—</span><span id="dmUnit"></span></div>
+        <div class="dmSub"><span id="dmHigh" hidden title="30 V AC or 60 V DC and more">HIGH VOLTAGE</span><span id="dmHz"></span></div></div>
+      <table class="dmStat"><tr><td>max</td><td id="dmMax">—</td><td id="dmTMax"></td></tr><tr><td>avg</td><td id="dmAvg">—</td><td id="dmTAvg"></td></tr>
+        <tr><td>min</td><td id="dmMin">—</td><td id="dmTMin"></td></tr></table>
+    </div>
+    <canvas id="dmBar"></canvas>
+    <div class="dmChart"><canvas id="dmTrend"></canvas></div>
+  </div>
+  <div class="dmKeys">
+    <button class="quiet" id="dmAcDc" title="on V, mA and A">AC / DC</button><button class="quiet" id="dmHold" title="keeps the reading on this page">Hold</button>
+    <button class="quiet" id="dmReset" title="max, avg, min and the trend from now on">Reset</button><span class="grow"></span>
+    <button class="quiet dmSpan on" data-s="60">1 min</button><button class="quiet dmSpan" data-s="300">5 min</button><button class="quiet dmSpan" data-s="1800">30 min</button>
+    <button class="quiet" id="dmCsv" title="the readings since the reset">CSV</button>
+  </div>
 </section>
 
 <section class="view" id="vScr">
-  <div class="scrBox"><canvas id="scr" width="320" height="240"></canvas>
-    <div class="scrInfo">the instrument's screen, read again and again while this view is open; tap it: the page around it goes and comes back</div></div>
+  <div class="scrBox"><div class="face"><div class="glass"><canvas id="scr" width="320" height="240"></canvas></div>
+    <div id="scrKeys">
+      <button data-k="mode">MODE</button><button data-k="up" class="arrow">▲</button><button data-k="auto">AUTO</button>
+      <button data-k="left" class="arrow">◄</button><button data-k="ok">OK</button><button data-k="right" class="arrow">►</button>
+      <button data-k="power" title="its short press only; it does not switch the instrument off from here">PWR</button><button data-k="down" class="arrow">▼</button><button data-k="run">RUN</button>
+    </div>
+    <div id="photo">
+      <svg data-dev="DST-210" viewBox="0 0 372 689"><path class="case" d="M46 16H326Q350 16 350 42V440L348 470V640Q348 676 316 676H58Q26 676 26 640V470L24 440V42Q24 16 46 16Z"/>
+        <path d="M133 16V8H165V16M213 16V8H245V16"/><rect class="in" x="41" y="66" width="292" height="204" rx="12"/>
+        <circle class="thin" cx="222" cy="394" r="87"/><circle class="in" cx="222" cy="394" r="63"/><rect class="thin" x="164" y="383" width="116" height="22" rx="7"/>
+        <path class="thin" d="M40 556H332"/><circle class="in" cx="92" cy="600" r="16"/><circle class="in" cx="156" cy="600" r="16"/><circle class="in" cx="220" cy="600" r="16"/><circle class="in" cx="284" cy="600" r="16"/></svg>
+      <svg data-dev="DSO-510" viewBox="0 0 556 400"><path class="case" d="M46 36H118L126 46H304L312 36H510Q532 36 532 58V98L522 114V310L532 326V366Q532 388 510 388H46Q24 388 24 366V326L34 310V114L24 98V58Q24 36 46 36Z"/>
+        <path class="thin" d="M34 114L48 100V324L34 310M522 114L508 100V324L522 310"/><rect class="in" x="56" y="72" width="437" height="281" rx="12"/></svg>
+      <canvas id="scrP" width="320" height="240"></canvas>
+      <button data-k="mode">MODE</button><button data-k="run">RUN</button><button data-k="auto">AUTO</button><button data-k="ok" title="held: the menu">OK</button>
+      <button data-k="up">&#9650;&#xFE0E;</button><button data-k="left">&#9664;&#xFE0E;</button><button data-k="right">&#9654;&#xFE0E;</button><button data-k="down">&#9660;&#xFE0E;</button>
+      <button data-k="power" title="power: its short press only; it does not switch the instrument off from here">PWR</button>
+    </div></div>
+    <div class="scrInfo">the instrument's screen, read again and again while this view is open; its keys work, held too (OK held: the menu); tap the screen: the page around it goes and comes back</div></div>
 </section>
 
 <div id="note" hidden>
@@ -320,7 +469,9 @@ for (const b of $$('.tab')) b.onclick = () => {
   view = b.dataset.view;
   for (const t of $$('.tab')) t.classList.toggle('on', t === b);
   for (const v of $$('.view')) v.classList.toggle('on', v.id === view);
+  b.scrollIntoView({ block: 'nearest', inline: 'center' });          // on a phone the row of tabs scrolls
   if (view === 'vScope') scopeOpen();
+  if (view === 'vDmm') dmmOpen();
   redraw();
 };
 function redraw() {
@@ -328,7 +479,8 @@ function redraw() {
   if (cur('.bigText')) fitBig(cur('.big'), cur('.bigText'));
   if (cur('.chars')) drawChars(cur('.chars'), cur('.last'));
   if (cur('.waveBox')) drawWave();
-  document.body.classList.toggle('scope', view === 'vScope');
+  document.body.classList.toggle('scope', view === 'vScope' || view === 'vDmm');
+  if (view === 'vDmm') dmmDraw();
   if (view === 'vScope') scopeDraw();
   if (view === 'vTerm' && termFollow) $('term').scrollTop = $('term').scrollHeight;
   if (view === 'vScr') { fitScreen(); askScreen(); }
@@ -630,6 +782,7 @@ const volts = c => (c - wave.zero) / wave.per;
 function fmtRate(hz) { return hz >= 1e6 ? (hz / 1e6) + ' MS/s' : (hz / 1e3) + ' kS/s'; }
 function fmtTime(us) { return us >= 1000 ? (us / 1000).toFixed(2) + ' ms' : us.toFixed(us < 10 ? 2 : 1) + ' µs'; }
 const font = px => px + 'px ' + MONO;
+const fontN = px => px + 1 + 'px apreDIN, sans-serif';       // the scales' numbers, as the instrument draws its own
 
 function drawWave() {
   const cv = cur('canvas'), box = cur('.waveBox');
@@ -652,7 +805,7 @@ function drawWave() {
   const Y = v => T + (vmax - v) / (vmax - vmin) * ph;
 
   // grid, in round volts and times
-  g.font = font(12);
+  g.font = fontN(12);
   g.strokeStyle = C('grid'); g.fillStyle = C('muted'); g.lineWidth = 1;
   const vstep = niceStep((vmax - vmin) / Math.max(2, ph / 50));
   for (let v = Math.ceil(vmin / vstep) * vstep; v <= vmax; v += vstep) {
@@ -672,7 +825,7 @@ function drawWave() {
   if (wave.th) {
     const y = Y(volts(wave.th));
     g.strokeStyle = C('thr'); g.globalAlpha = 0.75; g.beginPath(); g.moveTo(L, y); g.lineTo(W - R, y); g.stroke(); g.globalAlpha = 1;
-    g.font = font(12);
+    g.font = fontN(12);
     const name = wave.src === 'scope' ? 'trigger' : 'threshold';
     const tw = g.measureText(name).width;
     g.fillStyle = C('waveBg'); g.globalAlpha = 0.85; g.fillRect(W - R - tw - 8, y - 17, tw + 6, 15); g.globalAlpha = 1;
@@ -681,7 +834,7 @@ function drawWave() {
   if (wave.trig !== undefined && wave.trig >= xs && wave.trig <= xe) {
     const x = X(wave.trig);
     g.strokeStyle = C('thr'); g.globalAlpha = 0.75; g.beginPath(); g.moveTo(x, T); g.lineTo(x, H - B); g.stroke(); g.globalAlpha = 1;
-    g.fillStyle = C('thr'); g.font = font(12); g.fillText('T', x + 3, T + 12);
+    g.fillStyle = C('thr'); g.font = fontN(12); g.fillText('T', x + 3, T + 12);
   }
   g.setLineDash([]);
 
@@ -921,17 +1074,17 @@ function showInsp(m) {
   box.classList.remove('empty');
   const add = (cls, text) => { const e = document.createElement('span'); e.className = cls; e.textContent = text; box.appendChild(e); return e; };
   add('name', r.name + (r.baud ? ' ' + r.baud : ''));
-  if (r.cls === 'lin') add('fmt mono', m.checksum === 'enhanced' ? '2.x' : m.checksum === 'classic' ? '1.x' : 'LIN');
-  else if (r.fmt) add('fmt mono', r.fmt);
-  if (r.score !== undefined && r.baud) add('fmt mono score ' + (r.score >= 90 ? 'ok' : 'bad'), r.score + '% of ' + r.frames);
-  if (r.level !== undefined) add('fmt mono', mv(r.level));
-  if (m.info) add('fmt mono', m.info);
+  if (r.cls === 'lin') add('fmt din', m.checksum === 'enhanced' ? '2.x' : m.checksum === 'classic' ? '1.x' : 'LIN');
+  else if (r.fmt) add('fmt din', r.fmt);
+  if (r.score !== undefined && r.baud) add('fmt din score ' + (r.score >= 90 ? 'ok' : 'bad'), r.score + '% of ' + r.frames);
+  if (r.level !== undefined) add('fmt din', mv(r.level));
+  if (m.info) add('fmt din', m.info);
   const more = [];
   if (m.note) more.push(m.note);
   if (m.modbus && !(m.note || '').includes('Modbus')) more.push('Modbus RTU: CRC-16 holds');
   if (r.lo !== undefined) more.push('low ' + mv(r.lo) + '  high ' + mv(r.hi) + '  R' + m.range);
   if (m.demo) more.push('DEMO');
-  add('more mono', more.join('   '));
+  add('more din', more.join('   '));
   drawInsp();
 }
 
@@ -970,7 +1123,7 @@ function drawInsp() {
     if (m.range !== undefined) facts.push('range R' + m.range);
     if (m.demo) facts.push('<b>DEMO</b>');
     big.innerHTML = `<div class="name">${esc(r.name)}${r.baud ? ' ' + r.baud : ''}</div>` +
-                    (line2 ? `<div class="line2 mono">${line2}</div>` : '') + `<div class="facts">${facts.join('')}</div>`;
+                    (line2 ? `<div class="line2 din">${line2}</div>` : '') + `<div class="facts">${facts.join('')}</div>`;
     big.querySelector('.facts').innerHTML = facts.map(f => `<span>${f}</span>`).join('');
   }
   let h = '';
@@ -1003,18 +1156,23 @@ setInterval(() => { if (view === 'vInsp' && linIds.size) drawInsp(); }, 1000);  
 let instState = null;
 function takeState(m) {
   instState = m;
+  // the scope runs again, or is left: the capture being fetched is gone
+  if (capJob && !(inScope() && m.run === 'stop')) { capJob.stop = true; if (capJob.waiting) capJob.waiting.res(null); capJob = null; sc.cap = ''; }
   // hands-off: on connecting, the instrument goes to the app chosen (AprecID, unless
   // changed in the menu), once; after that it is left where the keys put it
   if (link.open && link.cmd && !link.went) {
     link.went = true;
     if (view === 'vScope') scopeOpen();
+    else if (view === 'vDmm') dmmOpen();
     else if (goApp() && m.app !== goApp()) sendCmd('app', { to: goApp() });
   }
+  if (inScope() && m.run === 'stop' && link.cmd && !capJob && !sc.w) sendCmd('capture');
   if (view === 'vScope') scopePanel();
   const bits = [m.app === 'insp' ? 'AprecID' : inScope() ? 'scope' : m.app];
   if (inScope()) bits.push(m.run);
   if (m.app === 'tester') bits.push(m.run, (m.auto ? 'auto ' : '') + (m.baud || '') + (m.fmt ? ' ' + m.fmt : ''));
   $('appstate').textContent = bits.filter(Boolean).join(' · ');
+  goShow();
   const c = $('cmds');
   c.textContent = '';
   if (!link.cmd) return;
@@ -1043,11 +1201,25 @@ function setPaused(p) {
 $('pause').onclick = () => setPaused(!paused);
 
 // The app the instrument goes to: kept in this browser only.
-const goApp = () => $('goApp').value;
-try { const v = localStorage.getItem('apre.goApp'); if (v !== null) $('goApp').value = v; } catch {}
+// While connected the list shows the app the instrument is in, wherever its own keys
+// took it; the last one chosen here is where it goes on connecting.
+let goWant = 'insp';
+const goApp = () => goWant;
+try { const v = localStorage.getItem('apre.goApp'); if (v !== null) goWant = v; } catch {}
+function goShow() {
+  const live = link.open && instState, a = live ? inScope() ? 'scope' : instState.app : goWant;
+  $('goApp').value = a;
+  if ($('goApp').selectedIndex < 0) $('goApp').value = '';      // the game, Settings: not in the list
+  $('goElse').textContent = live && !$('goApp').value ? instState.app + ' · on connecting: as it is' : 'on connecting: as it is';
+}
 $('goApp').onchange = () => {
-  try { localStorage.setItem('apre.goApp', goApp()); } catch {}
-  if (link.open && link.cmd && goApp()) sendCmd('app', { to: goApp() });
+  goWant = $('goApp').value;
+  try { localStorage.setItem('apre.goApp', goWant); } catch {}
+  if (!link.open || !link.cmd || !goWant) return goShow();
+  // the scope and the DMM have a tab each, which opens them; those tabs are left for the rest
+  const tab = goWant === 'scope' ? 'vScope' : goWant === 'dmm' ? 'vDmm' : view === 'vScope' || view === 'vDmm' ? 'vAll' : '';
+  if (tab && tab !== view) document.querySelector('[data-view=' + tab + ']').click();
+  sendCmd('app', { to: goWant });
 };
 document.addEventListener('keydown', e => {
   if (e.code === 'Space' && e.target.tagName !== 'INPUT') { e.preventDefault(); setPaused(!paused); }
@@ -1069,6 +1241,7 @@ function linkStatus() {
   $('state').classList.toggle('warn', !!(silent || link.gaps));
 }
 setInterval(linkStatus, 1000);
+goShow();
 
 // a message, already parsed: from the port, or from a session being played
 function take(m) {
@@ -1078,14 +1251,18 @@ function take(m) {
     link.lastN = m.n;
     // n is protocol 1: if its hello was missed (a page opened while the instrument
     // already talked), the lines and the commands work all the same
-    if (link.proto < 1 && m.t !== 'hello') { Object.assign(link, { proto: 1, cmd: true, tickAt: performance.now() }); linkStatus(); }
+    if (link.proto < 1 && m.t !== 'hello') { Object.assign(link, { proto: 1, cmd: true, screen: true, tickAt: performance.now() }); linkStatus(); askScreen(); sendCmd('get', { what: 'hello' }); }      // from aprecio v0.92 the hello and the theme come again
   }
   if (m.t === 'hello') {
     Object.assign(link, { proto: m.proto || 0, dev: m.dev || '', fw: m.fw || '', cmd: (m.caps || []).includes('cmd'),
                           screen: (m.caps || []).includes('screen'),
                           gaps: 0, lost: 0, tickAt: performance.now() });
     linkStatus();
+    document.querySelector('[data-view=vDmm]').hidden = !!link.dev && link.dev !== 'DST-210';
+    $('goApp').querySelector('[value=dmm]').hidden = !!link.dev && link.dev !== 'DST-210';
     scrAsked = 0; askScreen();
+    // the bridge started again and never heard which app is open: asked for
+    setTimeout(() => { if (link.open && link.cmd && !instState) sendCmd('get', { what: 'state' }); }, 700);
   }
   else if (m.t === 'tick') { link.tickAt = performance.now(); link.lost = m.lost || 0; }
   else if (m.t === 'insp') showInsp(m);
@@ -1096,6 +1273,7 @@ function take(m) {
   else if (m.t === 'capdata') takeCapData(m);
   else if (m.t === 'frame') takeFrame(m);
   else if (m.t === 'state') takeState(m);
+  else if (m.t === 'meter') dmmTake(m);
   else if (m.t === 'ack') { const f = acks.get(m.id); if (f) { acks.delete(m.id); f(m); } }
   else if (m.t === 'theme') takeTheme(m);
   else if (m.t === 'screen') takeScreen(m);
@@ -1200,7 +1378,7 @@ function scopeDraw() {
   g.stroke(); g.globalAlpha = 1;
 
   // volts on the left, time from the trigger along the bottom
-  g.font = font(12); g.fillStyle = C('muted'); g.textAlign = 'right';
+  g.font = fontN(12); g.fillStyle = C('muted'); g.textAlign = 'right';
   const vEvery = dy < 26 ? 2 : 1, tEvery = dx < 62 ? 2 : 1, vd = scVdiv(), td = scTdiv(), t0 = sc.pan / w.hz;
   // the times in one unit, with the decimals a division needs (one more when moved)
   const most = Math.max(Math.abs(t0 - 5 * td), Math.abs(t0 + 5 * td));
@@ -1247,7 +1425,7 @@ function scopeDraw() {
   g.fillStyle = C('mark'); g.fillRect(sx(w.trig) - 1, 4, 2, 9);
 
   if (sc.cursors) {
-    g.font = font(12); g.textAlign = 'left'; g.lineWidth = 1;
+    g.font = fontN(12); g.textAlign = 'left'; g.lineWidth = 1;
     for (const [k, name, vert] of [['ax', 'A', 1], ['bx', 'B', 1], ['ay', 'A', 0], ['by', 'B', 0]]) {
       const v = sc.c[k];
       g.strokeStyle = g.fillStyle = C(name === 'A' ? 'accent' : 'thr'); g.setLineDash(name === 'A' ? [] : [7, 4]);
@@ -1279,7 +1457,7 @@ function scopePanel() {
   $('scTv').textContent = tdiv; $('scVv').textContent = vdiv;
   $('scEdge').textContent = fall ? '↓ falling' : '↑ rising';
   $('scCoup').textContent = coup;
-  $('scInfo').innerHTML = `<b>${tdiv}</b>/div &nbsp; <b>${vdiv}</b>/div ${coup} &nbsp; T ${fall ? '↓' : '↑'} <b>${fmtV(scV(w.level))}</b> &nbsp; ${fmtRate(w.hz)} · ${w.n} samples` +
+  $('scInfo').innerHTML = `<b>${tdiv}</b>/div &nbsp; <b>${vdiv}</b>/div ${coup} &nbsp; T ${fall ? '↓' : '↑'} <b>${fmtV(scV(w.level))}</b> <span class="rate">&nbsp; ${fmtRate(w.hz)} · ${w.n} samples</span>` +
     (sc.cap ? ' &nbsp; ' + sc.cap : '');
   const m = scMeasure(), out = [];
   if (m) {
@@ -1338,9 +1516,9 @@ for (const [id, f] of [
   ['scCur', () => { sc.cursors = !sc.cursors; $('scCur').classList.toggle('on', sc.cursors); scopeDraw(); }],
   ['scPers', () => { sc.glow = !sc.glow; $('scPers').classList.toggle('on', sc.glow); scopeDraw(); }],
 ]) $(id).onclick = f;
-function scSave(href, ext) {
+function scSave(href, ext, name) {
   const a = document.createElement('a');
-  a.href = href; a.download = 'apre-scope-' + new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-') + ext; a.click();
+  a.href = href; a.download = (name || 'apre-scope-') + new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-') + ext; a.click();
 }
 $('scPng').onclick = () => { if (sc.w) scSave($('scCv').toDataURL('image/png'), '.png'); };
 $('scCsv').onclick = () => {
@@ -1407,6 +1585,160 @@ document.addEventListener('keydown', e => {
   cv.addEventListener('dblclick', () => { if (sc.w && scStopped()) { sc.zoom = 1; sc.pan = 0; scPan(0); } });
 }
 
+// --- the multimeter (DST-210) ------------------------------------------------------
+// The "meter" messages, some six a second while the instrument's DMM (or its
+// Logger) is open, as a bench meter shows them: the reading, the bar over the
+// range, max, average and min, and the trend. AC/DC and the figures' start press
+// the instrument's own keys; Hold is this page's.
+const dm = { m: null, at: 0, quiet: 0, key: '', stat: null, trend: [], span: 60, hold: false };
+const DM_POS = ['', 'AUto', 'V', 'Ω', 'buzzer', 'diode', 'capacitance', 'temperature', 'Hz', 'mA', 'A'];
+const inDmm = () => !!instState && instState.app === 'dmm';
+const DM_PRE = { n: 1e-9, u: 1e-6, m: 1e-3, k: 1e3, M: 1e6 };
+// the unit as sent ("mV", "kOhm", "uF"): its prefix as a number, and as it is written
+function dmUnit(m) {
+  const p = /^[numkM](?=V|A|F|Ohm|Hz)/.exec(m.unit || ''), base = (m.unit || '').slice(p ? 1 : 0);
+  return { k: p ? DM_PRE[p[0]] : 1, base,
+           text: (p ? p[0].replace('u', 'µ') : '') + base.replace('Ohm', 'Ω').replace(/^C$/, '°C') + (/^[VA]$/.test(base) ? m.ac || '' : '') };
+}
+const dmBlank = m => !(m.lcd || '').trim();
+
+function dmmTake(m) {
+  const now = performance.now();
+  // after the knob or a command the chip sends blanks and zeros before it has measured
+  if (m.cmd !== undefined || m.ack !== undefined) { dm.quiet = now + 2000; return; }
+  if (m.d === undefined || dmBlank(m)) return;
+  const u = dmUnit(m), key = m.pos + u.base + m.ac + (m.src || '');
+  if (key !== dm.key) { dm.key = key; dm.quiet = Math.max(dm.quiet, now + 500); dmmReset(); }
+  dm.at = now;
+  if (!dm.hold) dm.m = m;
+  if (m.num && now >= dm.quiet) {
+    const v = m.count / Math.pow(10, m.dp) * u.k, s = dm.stat;
+    if (!s) dm.stat = { t0: now, max: v, min: v, tMax: now, tMin: now, sum: v, n: 1 };
+    else { if (v > s.max) { s.max = v; s.tMax = now; } if (v < s.min) { s.min = v; s.tMin = now; } s.sum += v; s.n++; }
+    dm.trend.push([now, v]);
+    if (dm.trend.length > 14000) dm.trend.splice(0, 2000);
+  }
+  if (view === 'vDmm') dmmDraw();
+}
+function dmmReset() { dm.stat = null; dm.trend = []; }
+
+// Opened on the instrument: "app" from aprecio v0.54 on; before that the meter alone turned on.
+function dmmOpen() {
+  if (!link.open || !link.cmd || inDmm() || (link.dev && link.dev !== 'DST-210')) return;
+  sendCmd('app', { to: 'dmm' });
+  acks.set(cmdId, m => { if (!m.ok) sendCmd('meter', { on: 1 }); });
+}
+
+const dmTime = ms => { const s = Math.max(0, Math.round(ms / 1000)); return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); };
+
+function dmmDraw() {
+  const m = dm.m, live = link.open && link.cmd, none = live && link.dev && link.dev !== 'DST-210', fresh = performance.now() - dm.at < 2500;
+  const ask = none ? 'this instrument has no multimeter' : m && (fresh || !live) ? '' : !live ? 'connect the DST-210: its multimeter shows here'
+    : !inDmm() ? 'the instrument is in another app' : 'waiting for the multimeter';
+  $('dmAsk').hidden = !ask; $('dmAskText').textContent = ask; $('dmOpen').hidden = !live || none || inDmm();
+  $('dmAcDc').disabled = !live || !fresh || !m || ![2, 9, 10].includes(m.pos);
+  $('dmHold').classList.toggle('on', dm.hold);
+  if (!m) return;
+  const u = dmUnit(m), v = m.count / Math.pow(10, m.dp), base = v * u.k, minus = t => t.replace(/^-(?=0\.?0*$)/, '').replace('-', '−');
+  const ranged = [2, 9, 10].includes(m.pos) || (m.pos === 1 && !!m.ac && /^[VA]$/.test(u.base));
+  $('dmVal').textContent = m.num ? minus(v.toFixed(m.dp)) : minus(m.lcd.trim());
+  $('dmUnit').textContent = m.num || m.ac ? u.text : '';
+  $('dmHz').textContent = m.ac === 'AC' && m.hz ? m.hz + ' Hz' : '';
+  // from these on a voltage is dangerous to touch
+  $('dmHigh').hidden = !(m.num && u.base === 'V' && Math.abs(base) >= (m.ac === 'AC' ? 30 : 60));
+  // the full scale: the chip's 2, 20, 200... for volts and amperes, otherwise what the reading asks for
+  let fs = 2 * Math.pow(10, 4 - m.dp);
+  if (!ranged) { const a = Math.max(Math.abs(v), 1e-6), p = Math.pow(10, Math.floor(Math.log10(a))); fs = [1, 2, 5, 10].map(k => k * p).find(k => k >= a * 0.999); if (fs < 10) fs = 10; }
+  $('dmPos').textContent = DM_POS[m.pos] || '—';
+  $('dmRange').textContent = ranged && m.num ? 'range ' + fs + ' ' + u.text : '';
+  $('dmHeld').hidden = !dm.hold;
+  const s = dm.stat, now = performance.now();
+  const f = x => minus((x / u.k).toFixed(m.dp)) + ' ' + u.text;
+  $('dmMax').textContent = s ? f(s.max) : '—'; $('dmTMax').textContent = s ? dmTime(s.tMax - s.t0) : '';
+  $('dmAvg').textContent = s ? f(s.sum / s.n) : '—'; $('dmTAvg').textContent = s ? dmTime(now - s.t0) : '';
+  $('dmMin').textContent = s ? f(s.min) : '—'; $('dmTMin').textContent = s ? dmTime(s.tMin - s.t0) : '';
+  dmmBar(m, v, fs, ranged && m.ac === 'DC' || v < 0);
+  dmmTrend(u, m);
+}
+
+function dmCanvas(id) {
+  const cv = $(id), dpr = window.devicePixelRatio || 1, W = cv.clientWidth, H = cv.clientHeight;
+  if (!W || !H) return null;
+  cv.width = W * dpr; cv.height = H * dpr;
+  const g = cv.getContext('2d');
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const css = getComputedStyle(document.documentElement);
+  return { g, W, H, dpr, C: n => css.getPropertyValue('--' + n).trim() };
+}
+function dmmBar(m, v, fs, both) {
+  const c = dmCanvas('dmBar');
+  if (!c) return;
+  const { g, W, C } = c, x0 = 22, x1 = W - 22, y = 22, h = 14, lo = both ? -fs : 0, X = t => x0 + (t - lo) / (fs - lo) * (x1 - x0);
+  g.font = fontN(13); g.fillStyle = C('muted'); g.textAlign = 'center';
+  for (let k = 0; k <= 4; k++) { const t = lo + (fs - lo) * k / 4; g.fillText(String(+t.toPrecision(4)).replace('-', '−'), X(t), 11); }
+  g.strokeStyle = C('muted'); g.lineWidth = 1; g.beginPath();
+  for (let k = 0; k <= 40; k++) { const x = Math.round(x0 + (x1 - x0) * k / 40) + .5; g.moveTo(x, y); g.lineTo(x, y - (k % 10 ? k % 5 ? 3 : 5 : 7)); }
+  g.stroke();
+  g.strokeRect(x0 + .5, y + .5, x1 - x0, h);
+  const z = X(0), t = X(Math.max(lo, Math.min(fs, m.num ? v : 0)));
+  g.fillStyle = C('trace'); g.fillRect(Math.min(z, t), y + 1, Math.max(1, Math.abs(t - z)), h - 1);
+}
+function dmmTrend(u, m) {
+  const c = dmCanvas('dmTrend');
+  if (!c) return;
+  const { g, W, H, C } = c, L = 74, R = 14, T = 10, B = 22, now = performance.now(), from = now - dm.span * 1000;
+  g.fillStyle = C('waveBg'); g.fillRect(0, 0, W, H);
+  const p = dm.trend.filter(q => q[0] >= from);
+  let lo = Infinity, hi = -Infinity;
+  for (const q of p) { if (q[1] < lo) lo = q[1]; if (q[1] > hi) hi = q[1]; }
+  if (!p.length) { lo = 0; hi = u.k; }
+  // never finer than ten of the last digit: a steady reading is a flat line, not noise
+  const least = 10 * u.k / Math.pow(10, m.dp), pad = Math.max((hi - lo) * 0.12, (least - (hi - lo)) / 2);
+  lo -= pad; hi += pad;
+  const X = t => L + (t - from) / (dm.span * 1000) * (W - L - R), Y = v => T + (hi - v) / (hi - lo) * (H - T - B);
+  g.font = fontN(13); g.lineWidth = 1; g.strokeStyle = C('grid'); g.fillStyle = C('muted'); g.textAlign = 'right';
+  const step = niceStep((hi - lo) / u.k / Math.max(2, (H - T - B) / 44)), dec = Math.max(0, -Math.floor(Math.log10(step) + 1e-9));
+  for (let k = Math.ceil(lo / u.k / step); k * step <= hi / u.k; k++) {
+    const y = Math.round(Y(k * step * u.k)) + .5;
+    g.beginPath(); g.moveTo(L, y); g.lineTo(W - R, y); g.stroke();
+    g.fillText((k * step).toFixed(dec).replace(/^-(?=0\.?0*$)/, '').replace('-', '−'), L - 6, y + 4);
+  }
+  const n = W < 500 ? 3 : 6, inMin = dm.span > 60;
+  for (let k = 0; k <= n; k++) {
+    const x = Math.round(L + (W - L - R) * k / n) + .5, s = dm.span * (n - k) / n;
+    g.beginPath(); g.moveTo(x, T); g.lineTo(x, H - B); g.stroke();
+    g.textAlign = k === n ? 'right' : 'center';
+    g.fillText(k === n ? 'now' : '−' + (inMin ? +(s / 60).toFixed(1) + ' min' : +s.toFixed(0) + ' s'), x, H - 6);
+  }
+  g.strokeStyle = C('trace'); g.lineWidth = 1.6; g.lineJoin = 'round'; g.beginPath();
+  p.forEach((q, i) => { if (!i || q[0] - p[i - 1][0] > 3000) g.moveTo(X(q[0]), Y(q[1])); else g.lineTo(X(q[0]), Y(q[1])); });
+  g.stroke();
+}
+
+$('dmOpen').onclick = dmmOpen;
+// the meter goes on while the instrument is in its Logger or scope (MODE there): the key
+// means AC/DC only in its DMM, so that is opened first
+$('dmAcDc').onclick = async () => {
+  if (!inDmm()) {
+    dmmOpen();
+    for (let k = 0; k < 30 && !inDmm(); k++) await new Promise(z => setTimeout(z, 100));
+    if (!inDmm()) return;
+    await new Promise(z => setTimeout(z, 300));
+  }
+  scKey('ok');
+};
+$('dmHold').onclick = () => { dm.hold = !dm.hold; dmmDraw(); };
+$('dmReset').onclick = () => { dmmReset(); if (inDmm()) scKey('auto'); dmmDraw(); };
+for (const b of $$('.dmSpan')) b.onclick = () => { dm.span = +b.dataset.s; for (const o of $$('.dmSpan')) o.classList.toggle('on', o === b); dmmDraw(); };
+$('dmCsv').onclick = () => {
+  if (!dm.trend.length) return;
+  const u = dmUnit(dm.m), t0 = dm.trend[0][0], rows = ['t_s,' + u.base + (dm.m.ac || '')].concat(dm.trend.map(q => ((q[0] - t0) / 1000).toFixed(2) + ',' + +q[1].toPrecision(7)));
+  const url = URL.createObjectURL(new Blob([rows.join('\n') + '\n'], { type: 'text/csv' }));
+  scSave(url, '.csv', 'apre-meter-');
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+};
+setInterval(() => { if (view === 'vDmm') dmmDraw(); }, 1000);       // says so when the readings stop
+
 // --- the instrument's screen -------------------------------------------------------
 // Asked for with "screen"; it comes a row at a time, as runs of one colour (a
 // byte of length - 1, the colour RGB565 high byte first), in base64. While the
@@ -1416,7 +1748,11 @@ document.addEventListener('keydown', e => {
 const scrCtx = $('scr').getContext('2d');
 const scrImg = scrCtx.createImageData(320, 240);
 let scrAsked = 0, scrTimer = 0;
+const SCR_INFO = document.querySelector('.scrInfo').textContent;
 function askScreen() {
+  if (view === 'vScr') fitScreen();                                  // its keys come and go with the connection
+  if (view === 'vScr') document.querySelector('.scrInfo').textContent = !link.open ? 'connect the instrument: its screen shows here'
+    : paused ? 'paused' : !link.fw && !link.screen ? 'waiting for the instrument' : !link.screen ? 'this firmware does not send its screen' : SCR_INFO;
   if (view !== 'vScr' || !link.open || !link.screen || paused) return;
   if (scrAsked && performance.now() - scrAsked < 5000) return;      // one on its way
   scrAsked = performance.now();
@@ -1437,16 +1773,92 @@ function takeScreen(m) {
     }
   }
   scrCtx.putImageData(scrImg, 0, 0, 0, y, 320, 1);
+  photoRow(y, 1);
   if (y === 239) { scrAsked = 0; clearTimeout(scrTimer); scrTimer = setTimeout(askScreen, 300); }
 }
+// The same picture in the outline, at a scale that is no whole number: enlarged
+// here by one, then made smaller by the browser, so that no row is thicker.
+const scrPCtx = $('scrP').getContext('2d');
+function photoRow(y, n) {
+  const k = $('scrP').width / 320;
+  scrPCtx.imageSmoothingEnabled = false;
+  scrPCtx.drawImage($('scr'), 0, y, 320, n, 0, y * k, 320 * k, n * k);
+}
+// The two instruments in outline: the drawing's size, the screen in it, the keys (x y w h, in the drawing's own units).
+// 'cut': its height without the sockets, for a tall page. 'alone': its screen is large enough without another beside it.
+const FACES = {
+  'DST-210': { w: 372, h: 689, cut: 556, min: .62, max: 1.6, ok: 'ENTER', scr: [78.4, 87, 219.8, 164.8],
+    keys: { mode: [76,305,54,35], run: [64,356,50,33], auto: [64,405,50,33], ok: [76,454,54,35], up: [124,506,46,34], left: [180,506,37,34], right: [218,506,37,34],
+            down: [266,506,46,34], power: [300,288,40,20] } },
+  'DSO-510': { w: 556, h: 400, cut: 400, min: .55, max: 2.6, ok: 'OK', alone: true, scr: [72, 87, 335, 251.25],
+    keys: { auto: [426,73,66,55], mode: [426,129,66,55], up: [426,185,66,55], down: [426,241,66,55], run: [426,297,66,55],
+            left: [354,2,50,32], ok: [406,2,50,32], right: [458,2,50,32], power: [106,357,56,26] } },
+};
+let faceDev = '';
+function setFace(dev) {
+  if (dev === faceDev) return;
+  faceDev = dev;
+  const F = FACES[dev], at = (e, [x, y, w, h]) => {
+    e.style.left = `calc(${x}px * var(--s))`; e.style.top = `calc(${y}px * var(--s))`;
+    e.style.width = `calc(${w}px * var(--s))`; e.style.height = `calc(${h}px * var(--s))`;
+  };
+  $$('#photo svg').forEach(e => e.style.display = e.dataset.dev === dev ? '' : 'none');
+  $$('#photo button').forEach(b => at(b, F.keys[b.dataset.k]));
+  document.querySelector('#photo button[data-k=ok]').textContent = F.ok;
+  at($('scrP'), F.scr);
+}
 function fitScreen() {
-  const box = $('scr').parentElement, dpr = window.devicePixelRatio || 1;
-  const info = document.body.classList.contains('full') ? 0 : $('scr').nextElementSibling.offsetHeight;
-  const k = Math.max(1, Math.floor(Math.min(box.clientWidth * dpr / 320, (box.clientHeight - info) * dpr / 240)));
+  const box = document.querySelector('.scrBox'), face = box.querySelector('.face'), dpr = window.devicePixelRatio || 1;
+  const info = document.body.classList.contains('full') ? 0 : box.querySelector('.scrInfo').offsetHeight;
+  const keys = !!(link.open && link.cmd), W = box.clientWidth, H = box.clientHeight - info;
+  if (!W || H <= 0) return;
+  const fit = (w, h) => Math.floor(Math.min(w * dpr / 320, h * dpr / 240));
+  // The instrument in outline, where its keys are big enough to press: the DST-210's beside
+  // the large screen on a wide page, alone (without its sockets) on a tall one.
+  const F = FACES[link.dev], wide = W > H * 1.15;
+  const ph = F ? wide ? F.h : F.cut : 0, s = F ? Math.min((W - 8) / F.w, (H - (wide ? 12 : 0)) / ph, F.max) : 0;
+  const photo = keys && !!F && s >= F.min;
+  face.classList.toggle('photo', photo);
+  face.classList.toggle('only', photo && (!wide || !!F.alone));
+  if (photo) {
+    face.classList.remove('keys', 'tall');
+    setFace(link.dev);
+    face.style.setProperty('--s', s); face.style.setProperty('--ph', ph); face.style.setProperty('--pw', F.w);
+    const up = Math.max(1, Math.ceil(F.scr[2] * s * dpr / 320)), k = Math.max(1, fit(W - F.w * s - 60, H - 12));
+    if ($('scrP').width !== 320 * up) { $('scrP').width = 320 * up; $('scrP').height = 240 * up; }
+    photoRow(0, 240);
+    $('scr').style.width = 320 * k / dpr + 'px';
+    $('scr').style.height = 240 * k / dpr + 'px';
+    return;
+  }
+  // 50: the case around, 236 x 182: the keys
+  const beside = fit(W - 50 - 236 - 22, H - 50), under = fit(W - 50, H - 50 - 182 - 14);
+  face.classList.toggle('keys', keys);
+  face.classList.toggle('tall', keys && under > beside);
+  const k = Math.max(1, keys ? Math.max(beside, under) : fit(W, H));
   $('scr').style.width = 320 * k / dpr + 'px';
   $('scr').style.height = 240 * k / dpr + 'px';
 }
-$('scr').onclick = () => { document.body.classList.toggle('full'); fitScreen(); };
+// Its keys. A press goes when the finger is up; one held past HOLD_MS goes as a long one at once, as on the case.
+const HOLD_MS = 650;
+$$('#scrKeys button, #photo button').forEach(b => {
+  let timer = 0, id = null;
+  const end = send => {
+    if (id === null) return;
+    id = null; b.classList.remove('down', 'long');
+    if (timer) { clearTimeout(timer); timer = 0; if (send) scKey(b.dataset.k, 150); }
+  };
+  b.onpointerdown = e => {
+    if (e.button || id !== null) return;
+    e.preventDefault(); id = e.pointerId; b.setPointerCapture(id); b.classList.add('down');
+    timer = setTimeout(() => { timer = 0; if (b.dataset.k === 'power') return; b.classList.add('long'); scKey(b.dataset.k, 1000); }, HOLD_MS);
+  };
+  b.onpointerup = () => end(true);
+  b.onpointercancel = () => end(false);
+  b.oncontextmenu = e => e.preventDefault();
+  b.onclick = e => { if (!e.detail) scKey(b.dataset.k, 150); };           // Enter or Space on it
+});
+$('scr').onclick = $('scrP').onclick = () => { document.body.classList.toggle('full'); fitScreen(); };
 
 // The instrument's theme: its colours put on the page's. What has no colour of
 // its own on the instrument is a mix of two that have.
@@ -1626,7 +2038,7 @@ function openWs() {
   s.onclose = () => {
     if (sock !== s) return;
     sock = null;
-    link.open = false;
+    link.open = false; goShow();
     $('cmds').textContent = '';
     $('state').classList.remove('warn');
     if (!sockWanted) return;
@@ -1639,7 +2051,7 @@ function closeWs() {
   const s = sock;
   sock = null;
   try { if (s) s.close(); } catch {}
-  link.open = false;
+  link.open = false; goShow();
   $('connect').textContent = 'Connect';
   $('cmds').textContent = '';
   $('state').classList.remove('warn');
@@ -1681,7 +2093,7 @@ async function disconnect(lost) {
     try { await u.dev.close(); } catch {}
   }
   reader = null;
-  instState = null;
+  instState = null; goShow();
   $('connect').textContent = 'Connect';
   if (view === 'vScope') scopePanel();
   $('cmds').textContent = '';
@@ -1781,6 +2193,7 @@ $('clear').onclick = () => {
   pending.length = 0; if (paused) setPaused(false);
   wave = null; curA = curB = hoverAt = null;
   sc.w = null; sc.hist = [];
+  dm.m = null; dmmReset();
   for (const e of $$('.waveInfo')) e.textContent = 'no waveform yet';
   lastInsp = null; $('insp').textContent = ''; $('insp').classList.add('empty');
   $('inspBig').innerHTML = "<div class=\"facts\">AprecID's result and the frames it took apart show here</div>";
